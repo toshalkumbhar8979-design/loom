@@ -73,7 +73,7 @@ body {
   font-family: "Press Start 2P", "IBM Plex Mono", ui-monospace, monospace, sans-serif;
   font-size: 20px;
   font-weight: 700;
-  color: var(--color-text);
+  color: #E2725B;
   letter-spacing: -1.5px;
   text-transform: lowercase;
   user-select: none;
