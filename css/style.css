@@ -68,6 +68,28 @@ body {
   letter-spacing: 0.35em;
 }
 
+/* Pixel wordmark (OpenCode-style) */
+.launch__wordmark-ascii .loomcode-logo {
+  font-family: "Press Start 2P", "IBM Plex Mono", ui-monospace, monospace, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -1.5px;
+  text-transform: lowercase;
+  user-select: none;
+  white-space: nowrap;
+  line-height: 1;
+  display: block;
+  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: none;
+}
+
+@media (max-width: 480px) {
+  .launch__wordmark-ascii .loomcode-logo {
+    font-size: 14px;
+  }
+}
+
 .launch__meta {
   font-size: 0.75rem;
   letter-spacing: 0.2em;
