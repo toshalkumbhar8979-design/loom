@@ -3,6 +3,19 @@
 (function () {
   "use strict";
 
+  /* ---------- Split loomcode logo into letters ---------- */
+  document.querySelectorAll(".loomcode-logo").forEach(function (logo) {
+    var text = logo.textContent;
+    if (!text || logo.querySelector(".lc-letter")) return;
+    logo.textContent = "";
+    text.split("").forEach(function (ch) {
+      var span = document.createElement("span");
+      span.className = "lc-letter";
+      span.textContent = ch;
+      logo.appendChild(span);
+    });
+  });
+
   var prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;

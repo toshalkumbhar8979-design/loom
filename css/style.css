@@ -84,6 +84,39 @@ body {
   -webkit-font-smoothing: none;
 }
 
+/* ---------- Launch logo hover animation (jumping letters) ---------- */
+.launch__wordmark-ascii .loomcode-logo .lc-letter {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.launch__wordmark-ascii:hover .lc-letter {
+  color: #FF8A70;
+  text-shadow: 0 0 8px rgba(226, 114, 91, 0.6);
+  animation: lc-jump 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.launch__wordmark-ascii:hover .lc-letter:nth-child(1) { animation-delay: 0s; }
+.launch__wordmark-ascii:hover .lc-letter:nth-child(2) { animation-delay: 0.05s; }
+.launch__wordmark-ascii:hover .lc-letter:nth-child(3) { animation-delay: 0.1s; }
+.launch__wordmark-ascii:hover .lc-letter:nth-child(4) { animation-delay: 0.15s; }
+.launch__wordmark-ascii:hover .lc-letter:nth-child(5) { animation-delay: 0.2s; }
+.launch__wordmark-ascii:hover .lc-letter:nth-child(6) { animation-delay: 0.25s; }
+.launch__wordmark-ascii:hover .lc-letter:nth-child(7) { animation-delay: 0.3s; }
+.launch__wordmark-ascii:hover .lc-letter:nth-child(8) { animation-delay: 0.35s; }
+
+@keyframes lc-jump {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+  60% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
 @media (max-width: 480px) {
   .launch__wordmark-ascii .loomcode-logo {
     font-size: 14px;
@@ -203,7 +236,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .launch__caret,
-  .launch__dot {
+  .launch__dot,
+  .lc-letter {
     animation: none;
   }
 }
