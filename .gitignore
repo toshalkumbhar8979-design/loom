@@ -1,3 +1,11 @@
+# Dependencies
+node_modules/
+
+# Build / generated artifacts
+dist/
+.vite/
+.wrangler/
+
 # Excluded per request
 launch/
 loom-pentest/
