@@ -1,0 +1,380 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Helvetica Neue Light", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #faf8f5;
+  color: #2d3a2e;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-down {
+  animation: fade-down 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stagger-1 {
+  animation-delay: 0ms;
+}
+.stagger-2 {
+  animation-delay: 120ms;
+}
+.stagger-3 {
+  animation-delay: 240ms;
+}
+.stagger-4 {
+  animation-delay: 360ms;
+}
+.stagger-5 {
+  animation-delay: 480ms;
+}
+.stagger-6 {
+  animation-delay: 600ms;
+}
+
+/* Original loomcode pixel logo — do not restyle */
+.logo-ascii {
+  display: inline-flex;
+  align-items: center;
+  border-bottom: none !important;
+  flex-shrink: 0;
+}
+
+.loomcode-logo {
+  font-family: "Press Start 2P", "IBM Plex Mono", ui-monospace, monospace, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #e2725b;
+  letter-spacing: -1.5px;
+  text-transform: lowercase;
+  user-select: none;
+  white-space: nowrap;
+  line-height: 1;
+  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: none;
+  display: inline-block;
+}
+
+.loomcode-logo .lc-letter {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease,
+    text-shadow 0.2s ease;
+}
+
+.nav .logo-ascii:hover .lc-letter {
+  color: #ff8a70;
+  text-shadow: 0 0 8px rgba(226, 114, 91, 0.6);
+  animation: lc-jump 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.nav .logo-ascii:hover .lc-letter:nth-child(1) {
+  animation-delay: 0s;
+}
+.nav .logo-ascii:hover .lc-letter:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.nav .logo-ascii:hover .lc-letter:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.nav .logo-ascii:hover .lc-letter:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.nav .logo-ascii:hover .lc-letter:nth-child(5) {
+  animation-delay: 0.2s;
+}
+.nav .logo-ascii:hover .lc-letter:nth-child(6) {
+  animation-delay: 0.25s;
+}
+.nav .logo-ascii:hover .lc-letter:nth-child(7) {
+  animation-delay: 0.3s;
+}
+.nav .logo-ascii:hover .lc-letter:nth-child(8) {
+  animation-delay: 0.35s;
+}
+
+@keyframes lc-jump {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+  60% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+.footer .loomcode-logo {
+  font-size: 18px;
+}
+
+@media (max-width: 900px) {
+  .nav .loomcode-logo {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav .loomcode-logo {
+    font-size: 15px;
+  }
+
+  .footer .loomcode-logo {
+    font-size: 15px;
+  }
+}
+
+.docs-prose h1 {
+  font-size: 2.25rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+.docs-prose h3 {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.75rem;
+  letter-spacing: -0.02em;
+}
+.docs-prose h4 {
+  font-size: 1rem;
+  margin: 1.5rem 0 0.5rem;
+}
+.docs-prose p,
+.docs-prose li {
+  color: rgba(45, 58, 46, 0.82);
+  line-height: 1.7;
+  margin-bottom: 0.85rem;
+}
+.docs-prose ul {
+  padding-left: 1.2rem;
+  margin-bottom: 1rem;
+}
+.docs-prose li {
+  list-style: disc;
+}
+.docs-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: rgba(45, 58, 46, 0.06);
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+}
+.docs-prose pre {
+  background: #2d3a2e;
+  color: #faf8f5;
+  padding: 1rem 1.15rem;
+  border-radius: 0.85rem;
+  overflow-x: auto;
+  margin: 1rem 0 1.25rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.docs-prose pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+.docs-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.5rem;
+  font-size: 0.95rem;
+}
+.docs-prose th,
+.docs-prose td {
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid rgba(45, 58, 46, 0.12);
+  vertical-align: top;
+}
+.docs-prose th {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(45, 58, 46, 0.5);
+}
+.docs-prose a {
+  color: #3d5a3e;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.docs-callout {
+  border: 1px solid rgba(45, 58, 46, 0.15);
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 1rem;
+  padding: 1rem 1.15rem;
+  margin: 1rem 0 1.25rem;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   Lifted screenshot figure — floating terminal window card
+   ============================================================ */
+.docs-figure {
+  margin: 2.75rem 0 2.5rem;
+}
+
+/* Stage holds the card + its ground shadow so the caption stays clear */
+.docs-figure-stage {
+  position: relative;
+}
+
+/* Soft ground shadow — sells the "hovering above the page" depth */
+.docs-figure-stage::before {
+  content: "";
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: -18px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(28, 36, 29, 0.42) 0%,
+    rgba(28, 36, 29, 0) 70%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.docs-figure-frame {
+  position: relative;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  background: #191919;
+  border: 1px solid rgba(45, 58, 46, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 5px rgba(28, 36, 29, 0.16),
+    0 10px 24px -6px rgba(28, 36, 29, 0.22),
+    0 30px 55px -14px rgba(28, 36, 29, 0.34),
+    0 70px 130px -30px rgba(28, 36, 29, 0.4),
+    0 30px 90px -24px rgba(226, 114, 91, 0.3);
+  transition: translate 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: figure-float 7s ease-in-out infinite;
+}
+
+/* Hover — the card rises toward you and the shadow spreads */
+.docs-figure:hover .docs-figure-frame {
+  translate: 0 -10px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 8px rgba(28, 36, 29, 0.16),
+    0 18px 34px -8px rgba(28, 36, 29, 0.26),
+    0 44px 75px -16px rgba(28, 36, 29, 0.38),
+    0 90px 160px -34px rgba(28, 36, 29, 0.44),
+    0 40px 110px -26px rgba(226, 114, 91, 0.38);
+}
+
+/* Gentle idle bob so the card feels weightless */
+@keyframes figure-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.docs-figure-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 16px;
+  background: linear-gradient(#262626, #1f1f1f);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.docs-figure-chrome span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.25);
+}
+
+.docs-figure-chrome span:nth-child(1) {
+  background: #ff5f57;
+}
+.docs-figure-chrome span:nth-child(2) {
+  background: #febc2e;
+}
+.docs-figure-chrome span:nth-child(3) {
+  background: #28c840;
+}
+
+.docs-figure-title {
+  margin-left: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: rgba(250, 248, 245, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.docs-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.docs-figure figcaption {
+  position: relative;
+  text-align: center;
+  font-size: 0.82rem;
+  color: rgba(45, 58, 46, 0.55);
+  margin-top: 1.1rem;
+  letter-spacing: 0.01em;
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .docs-figure-frame {
+    animation: none;
+  }
+  .docs-figure:hover .docs-figure-frame {
+    translate: none;
+  }
+}

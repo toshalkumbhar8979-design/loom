@@ -1,0 +1,17 @@
+# Excluded per request
+launch/
+loom-pentest/
+
+# Dependencies & build output
+node_modules/
+.vite/
+dist/
+
+# Logs & env
+*.log
+.env
+.env.*
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
