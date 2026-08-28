@@ -4,6 +4,7 @@ import { Footer } from "./components/Footer";
 import { HomePage } from "./pages/HomePage";
 import { DocsArticlePage, DocsIndexPage } from "./pages/DocsPage";
 import { LaunchPage } from "./pages/LaunchPage";
+import { BetaPage } from "./pages/BetaPage";
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/docs" element={<DocsIndexPage />} />
           <Route path="/docs/:slug" element={<DocsArticlePage />} />
+          <Route path="/beta" element={<BetaPage />} />
           <Route path="/launch" element={<LaunchPage />} />
           <Route path="/docs.html" element={<Navigate to="/docs" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />

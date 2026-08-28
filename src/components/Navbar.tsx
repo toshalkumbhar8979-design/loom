@@ -50,6 +50,15 @@ export function Navbar() {
             <NavLink to="/docs" className={linkClass}>
               Docs
             </NavLink>
+            <NavLink
+              to="/beta"
+              className={`${linkClass} inline-flex items-center gap-1.5`}
+            >
+              Beta
+              <span className="rounded-full border border-brand-green/40 bg-brand-green/10 px-1.5 py-px text-[0.55rem] font-semibold tracking-[0.12em] text-brand-green normal-case">
+                new
+              </span>
+            </NavLink>
           </div>
 
           <Link
@@ -106,6 +115,15 @@ export function Navbar() {
           </Link>
           <Link to="/docs" className="text-3xl text-brand-dark tracking-tight">
             Docs
+          </Link>
+          <Link
+            to="/beta"
+            className="inline-flex items-center gap-2 text-3xl text-brand-dark tracking-tight"
+          >
+            Beta
+            <span className="rounded-full border border-brand-green/40 bg-brand-green/10 px-2.5 py-0.5 text-xs font-semibold tracking-[0.12em] text-brand-green normal-case">
+              new
+            </span>
           </Link>
           <a
             href={GITHUB}

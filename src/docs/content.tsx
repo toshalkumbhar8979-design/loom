@@ -5,7 +5,7 @@ const edit = (file: string) => (
     <p>Found something wrong or want to improve this page?</p>
     <p>
       <a
-        href={`https://github.com/Aleteiaorg/loom/edit/main/docs/${file}`}
+        href={`https://github.com/toshalkumbhar8979-design/loom/blob/main/docs/${file}`}
         target="_blank"
         rel="noopener noreferrer"
       >
