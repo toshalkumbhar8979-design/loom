@@ -1,25 +1,344 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <title>Loom — AI coding agent for the terminal</title>
     <meta
       name="description"
       content="Loom is an AI coding agent that lives in your terminal. You type a message — it reads your project, runs tools, and does the work. In a loop. Until it's done."
     />
+    <title>Loom — AI coding agent for the terminal</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://db.onlinewebfonts.com/c/0e6de1ec911a2e267ff136bbdd384a44?family=Helvetica+Neue+Light"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
       rel="stylesheet"
     />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Oswald:wght@500&family=Montserrat:wght@700&family=Roboto+Slab:wght@600&family=Raleway:wght@700&family=Press+Start+2P&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script>
+      // Apply the saved theme before paint — dark is the default
+      document.documentElement.setAttribute(
+        "data-theme",
+        localStorage.getItem("loom-theme") || "dark"
+      );
+    </script>
   </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body id="top">
+    <!-- ---------- Nav ---------- -->
+    <nav class="nav">
+      <div class="nav-inner">
+        <a href="#top" class="logo logo-ascii" aria-label="Loom Code — home">
+          <span class="loomcode-logo">loomcode</span>
+        </a>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#loop">How it works</a></li>
+          <li><a href="#modes">Modes</a></li>
+          <li><a href="#tools">Tools</a></li>
+          <li><a href="/docs.html">Docs</a></li>
+          <li><a href="/beta.html">Beta</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a
+            class="github-btn"
+            href="https://github.com/toshalkumbhar8979-design/loomcode"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Loom on GitHub"
+          >
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+              />
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle light / dark theme">
+            <span class="icon-moon" aria-hidden="true">☾</span>
+            <span class="icon-sun" aria-hidden="true">☀</span>
+          </button>
+          <button
+            class="nav-toggle"
+            id="navToggle"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="navLinks"
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <!-- ---------- Hero ---------- -->
+      <header class="hero">
+        <div class="hero-inner">
+          <p class="eyebrow">loom — ai coding agent</p>
+          <h1>You describe it.<br /><span class="accent">Loom does it.</span></h1>
+          <p class="sub">
+            Loom lives in your terminal. Type a message — it reads your project, runs
+            real tools, and does the work. In a loop. Until it's done.
+          </p>
+          <div class="install-box">
+            <span class="prompt">❯</span>
+            <span class="cmd" id="installCmd">npm install -g loom-agent</span>
+            <button class="copy-btn" id="copyBtn" aria-label="Copy install command">copy</button>
+          </div>
+        </div>
+
+        <div class="terminal-wrap">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <span class="terminal-dot"></span>
+              <span class="terminal-dot"></span>
+              <span class="terminal-dot"></span>
+              <span class="terminal-title">loom — agent session</span>
+            </div>
+            <div class="terminal-body" id="termBody"></div>
+          </div>
+        </div>
+      </header>
+
+
+      <!-- ---------- The loop ---------- -->
+      <section class="section" id="loop">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">the loop</p>
+            <h2>One unified loop to read, run, ship, and observe code</h2>
+            <p>
+              Every request runs the same agentic loop — no modes to manage, nothing
+              to babysit. Loom plans, acts, and verifies on its own.
+            </p>
+          </div>
+          <div class="loop-grid">
+            <article class="loop-step reveal">
+              <span class="loop-num">01</span>
+              <h3>It reads your project</h3>
+              <p>
+                Files, symbols, structure — Loom builds a picture of the codebase
+                before it touches anything.
+              </p>
+            </article>
+            <article class="loop-step reveal">
+              <span class="loop-num">02</span>
+              <h3>It runs real tools</h3>
+              <p>
+                Reads and writes files, patches code, runs shell commands, searches,
+                and fetches from the web — for real, not simulated.
+              </p>
+            </article>
+            <article class="loop-step reveal">
+              <span class="loop-num">03</span>
+              <h3>It verifies the result</h3>
+              <p>
+                Tests, builds, output — Loom checks its own work and keeps going
+                until the job is actually done.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Modes ---------- -->
+      <section class="section" id="modes">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">modes</p>
+            <h2>Stay in control, or hand over the keys</h2>
+            <p>Switch modes mid-session with a single command.</p>
+          </div>
+          <div class="modes-grid">
+            <article class="mode-card reveal">
+              <span class="mode-badge">interactive</span>
+              <h3>Interactive</h3>
+              <p>Loom proposes, you approve. Every tool call is confirmed before it runs.</p>
+              <ul>
+                <li>review each action</li>
+                <li>great for new codebases</li>
+              </ul>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">auto</span>
+              <h3>Autonomous</h3>
+              <p>Loom works until the job is done. You describe the goal; it handles the rest.</p>
+              <ul>
+                <li>runs tools without asking</li>
+                <li>self-verifies with tests</li>
+              </ul>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">plan</span>
+              <h3>Plan</h3>
+              <p>Think before doing. Loom maps out the approach and waits for your go-ahead.</p>
+              <ul>
+                <li>read-only exploration</li>
+                <li>a plan you can edit</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Tools ---------- -->
+      <section class="section" id="tools">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">tools</p>
+            <h2>The hands Loom works with.</h2>
+          </div>
+          <div class="tools-grid">
+            <div class="tool-item reveal">
+              <div class="tool-name">read</div>
+              <div class="tool-desc">Read a file or directory.</div>
+            </div>
+            <div class="tool-item reveal">
+              <div class="tool-name">write</div>
+              <div class="tool-desc">Create or overwrite a file.</div>
+            </div>
+            <div class="tool-item reveal">
+              <div class="tool-name">edit</div>
+              <div class="tool-desc">Patch a specific part of a file.</div>
+            </div>
+            <div class="tool-item reveal">
+              <div class="tool-name">bash</div>
+              <div class="tool-desc">Run shell commands for real.</div>
+            </div>
+            <div class="tool-item reveal">
+              <div class="tool-name">grep</div>
+              <div class="tool-desc">Search symbols, patterns, text.</div>
+            </div>
+            <div class="tool-item reveal">
+              <div class="tool-name">glob</div>
+              <div class="tool-desc">Match files by name.</div>
+            </div>
+            <div class="tool-item reveal">
+              <div class="tool-name">webfetch</div>
+              <div class="tool-desc">Pull live information from the web.</div>
+            </div>
+            <div class="tool-item reveal">
+              <div class="tool-name">MCP</div>
+              <div class="tool-desc">Connect outside tools and services.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ---------- Memory ---------- -->
+      <section class="section" id="memory">
+        <div class="container">
+          <div class="memory reveal">
+            <div class="memory-grid">
+              <div>
+                <p class="eyebrow">memory</p>
+                <h2>It remembers your project</h2>
+                <p>
+                  A single <strong>LOOM.md</strong> file keeps everything Loom knows
+                  about your project — conventions, commands, context. Check it into
+                  git so the whole team shares the same agent.
+                </p>
+              </div>
+              <div class="memory-file">
+                <div class="memory-file-bar">
+                  <span>LOOM.md</span>
+                  <span>~/myproject</span>
+                </div>
+                <div class="memory-file-body">
+                  <span class="key"># Project</span><br />
+                  <span class="val">TypeScript monorepo, pnpm workspaces.</span><br /><br />
+                  <span class="key"># Commands</span><br />
+                  <span class="val">pnpm test — vitest across packages</span><br />
+                  <span class="val">pnpm lint — eslint + prettier</span><br /><br />
+                  <span class="key"># Conventions</span><br />
+                  <span class="val">Named exports. No default exports.</span>
+                  <span class="term-cursor"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- CTA ---------- -->
+      <section class="cta-band">
+        <div class="container">
+          <p class="eyebrow">get started</p>
+          <h2>One command. Then type what you want done.</h2>
+          <p>Free and open source. Works on macOS, Linux, and Windows.</p>
+          <div class="cta-buttons">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/toshalkumbhar8979-design/loomcode"
+              target="_blank"
+              rel="noopener noreferrer"
+              >View source</a
+            >
+            <a class="btn btn-secondary" href="/docs.html">Read the docs</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ---------- Footer ---------- -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <a href="#top" class="logo logo-ascii" aria-label="Loom Code — home">
+          <span class="loomcode-logo">loomcode</span>
+        </a>
+        <ul class="footer-links">
+          <li><a href="#loop">Loop</a></li>
+          <li><a href="#modes">Modes</a></li>
+          <li><a href="#tools">Tools</a></li>
+          <li><a href="/docs.html">Docs</a></li>
+          <li><a href="/beta.html">Beta</a></li>
+          <li>
+            <a
+              href="https://github.com/toshalkumbhar8979-design/loomcode"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub</a
+            >
+          </li>
+        </ul>
+        <div class="footer-meta">
+          <a
+            class="footer-star"
+            href="https://github.com/toshalkumbhar8979-design/loomcode"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 2l2.9 6.26 6.6.56-5 4.36 1.5 6.45L12 16.9 5.99 19.63l1.5-6.45-5-4.36 6.6-.56L12 2z"
+              />
+            </svg>
+            <span>Star</span>
+          </a>
+          <span class="footer-license">MIT license</span>
+          <span class="footer-copy">© 2026 Loom &amp; Toshal Kumbhar</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ---------- Floating badge ---------- -->
+    <a
+      class="made-by"
+      href="https://github.com/toshalkumbhar8979-design"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Website created by Toshal — visit GitHub profile"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+      </svg>
+      <span>By Toshal</span>
+    </a>
+
+    <script src="/js/main.js"></script>
   </body>
 </html>
+

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Loom Beta — Computer Use, live screen OCR, auto-verify, background operation, and everything else in the beta build."
+    />
+    <title>Beta — Loom, AI coding agent for the terminal</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script>
+      document.documentElement.setAttribute(
+        "data-theme",
+        localStorage.getItem("loom-theme") || "dark"
+      );
+    </script>
+  </head>
+  <body id="top">
+    <!-- ---------- Nav ---------- -->
+    <nav class="nav">
+      <div class="nav-inner">
+        <a href="/#top" class="logo logo-ascii" aria-label="Loom Code — home">
+          <span class="loomcode-logo">loomcode</span>
+        </a>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="/#loop">How it works</a></li>
+          <li><a href="/#modes">Modes</a></li>
+          <li><a href="/#tools">Tools</a></li>
+          <li><a href="/docs.html">Docs</a></li>
+          <li><a href="/beta.html" class="active">Beta</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a
+            class="github-btn"
+            href="https://github.com/toshalkumbhar8979-design/loomcode"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Loom on GitHub"
+          >
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+              />
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle light / dark theme">
+            <span class="icon-moon" aria-hidden="true">☾</span>
+            <span class="icon-sun" aria-hidden="true">☀</span>
+          </button>
+          <button
+            class="nav-toggle"
+            id="navToggle"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="navLinks"
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <!-- ---------- Beta hero ---------- -->
+      <header class="hero" style="padding-bottom: 3rem">
+        <div class="hero-inner">
+          <p class="eyebrow">beta</p>
+          <h1>What's in beta right now</h1>
+          <p class="sub">
+            These features are early, experimental, and being built in the open. The biggest one
+            is Computer Use — it's built halfway. The core already works in the terminal and just
+            got a major upgrade — live screen OCR, auto-verify after every action, and true
+            background operation (see the changelog below). The floating bar and the intervention
+            flow are being worked on right now.
+          </p>
+        </div>
+      </header>
+
+      <!-- ---------- Latest update ---------- -->
+      <section class="section" id="latest" style="padding-top: 0">
+        <div class="container">
+          <div class="memory reveal">
+            <p class="eyebrow">latest update</p>
+            <h2 style="font-size: 1.5rem">
+              Fresh in this beta build — the Computer Use loop just got eyes
+            </h2>
+            <p>
+              Live screen OCR, auto-verify after every action, and true background operation.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Changelog ---------- -->
+      <section class="section" id="changelog" style="padding-top: 0">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">changelog</p>
+            <h2>Added</h2>
+          </div>
+          <div class="modes-grid">
+            <article class="mode-card reveal">
+              <span class="mode-badge">src/computer/screen-ocr.js</span>
+              <h3>LIVE screen OCR</h3>
+              <p>
+                One fast local pass captures the desktop and reads it with the native Windows OCR
+                engine (Windows.Media.Ocr via a single PowerShell pass, ~0.5s) — returning every
+                text line with its pixel bounding box as a SCREEN MAP ([x, y] text). No image is
+                ever encoded, saved for, or sent to any model — the model receives text only.
+                Fallback for Linux / missing OCR languages: tesseract.js word boxes (WASM,
+                Apache-2.0, free/offline). The map refreshes the click coordinate space, so [x,y]
+                points feed directly into computer_click / computer_scroll.
+              </p>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">new tool</span>
+              <h3>computer_screen_text tool</h3>
+              <p>
+                Instant live OCR for the agent's LOOK step — text + click points, no image. The
+                identical-frame watchdog now covers it, and the computer-mode system prompt
+                prefers it over computer_screenshot for reading tasks. Accepts
+                <strong>window:"&lt;title or process&gt;"</strong> to read ONE app window.
+              </p>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">privacy</span>
+              <h3>Green OCR indicator dot</h3>
+              <p>
+                Every live OCR pass pulses a small click-through green dot at the TOP-RIGHT corner
+                of the region being read — the whole screen, or the specific window — so you
+                always know when and where your screen is being read (same long-lived WPF overlay
+                pattern as the click ripple; torn down with the run's cleanup). Also fixed a WPF
+                bug where the overlay window's Opacity = 0 made the dot (and the click ripple)
+                invisible.
+              </p>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">~10x faster</span>
+              <h3>Fast OCR after every step</h3>
+              <p>
+                A persistent warm OCR worker (one long-lived PowerShell process instead of a
+                fresh 2–4s spawn per read) drops each read to ~0.4s (~10x faster). Every
+                computer_click / computer_type / computer_key / computer_scroll result now ends
+                with an AUTO-VERIFY OCR snapshot — what text sits under the cursor now + the top
+                screen lines — so the agent gets LOOK + ACT + VERIFY in a single step, with
+                precise [x, y] coordinates refreshed after every action. The worker is pre-warmed
+                at loom computer startup and torn down on exit.
+              </p>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">groq free tier</span>
+              <h3>Rate-limit-proof computer mode</h3>
+              <p>
+                Requests cut from ~14,800 to ~6,600 tokens (lean computer-mode system prompt
+                without LOOM.md/skills, 40-line pre-read cap, 1,500-token completion cap,
+                screen-block history pruning — old OCR maps and auto-verify digests are dropped
+                from every request, so the prompt no longer grows with each step). 429/413
+                rate-limit errors now back off 15–60s and retry automatically instead of failing
+                the task — fits Groq free tier (8,000 tokens/minute).
+              </p>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">focus-and-restore</span>
+              <h3>True background operation</h3>
+              <p>
+                New computer_background {on:true} tool: the agent enables it when the user is
+                watching/using the machine. Input actions then borrow focus for a split second
+                and the user's own foreground window (their video, their work) is automatically
+                restored the moment each action lands — the screen is never hijacked. Focus is
+                captured on every computer_window_focus and restored after click/type/key/scroll,
+                at task end, and on exit. Auto-verify and pre-reads of the task app are read via
+                background window OCR, so the user's foreground screen (Netflix, etc.) is never
+                scanned or clicked. The system prompt now mandates: tasks naming an app are
+                executed inside that app via window-scoped reads, and every task ends with a
+                one-line summary.
+              </p>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">ollama / local</span>
+              <h3>Local models are auto-detected</h3>
+              <p>
+                The LOCAL provider no longer uses a hardcoded model list — it queries the local
+                server (Ollama /api/tags) and /models only offers models that are actually
+                installed (15s cache, offline fallback list kept for when the server is down).
+                Fixes the "model does not exist on this provider" 404s for locally-pulled models.
+              </p>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">complete from here</span>
+              <h3>Task pre-read</h3>
+              <p>
+                Every loom computer task (and every "Need you" answer) now starts with a live OCR
+                pre-read of the current screen. Continuations after a stop (watchdog, take-over,
+                panic→resume) tell the agent exactly where things stand so it CONTINUES from where
+                it left off instead of bashing at a stale mental model or restarting blind.
+              </p>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">no pixels out</span>
+              <h3>No-image screenshot mode</h3>
+              <p>
+                For non-vision models — or when config.ocr = 'always' — computer_screenshot swaps
+                the image for the live OCR map and omits the image field entirely: pixels never
+                leave the machine, for any model.
+              </p>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">src/core/ocr.js</span>
+              <h3>Free, local OCR for tool-result images</h3>
+              <p>
+                Tool images that still travel (vision models, ocr: 'auto') can be decoded on the
+                user's machine with Tesseract (tesseract.js, WASM — Apache-2.0, no native builds,
+                no cloud service, no API key, zero cost). The trained English model is downloaded
+                once from the free tessdata CDN and cached under ~/.loom/ocr/; later runs are
+                fully offline. New ocr config key (~/.loom/config.json): 'auto' (default — OCR
+                text for non-vision models, real image for vision models), 'always' (OCR + never
+                ship the image to any model — privacy and token savings), 'off' (legacy behavior).
+                OCR failures degrade silently to the existing text summary.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Computer Use ---------- -->
+      <section class="section" id="computer-use">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">🖥️ computer use — /loom computer</p>
+            <h2>Built halfway</h2>
+            <p>
+              The vision: you type a task like “organize my downloads by type”, and the agent
+              drives your computer — screenshot, decide, click, type, repeat. When it gets stuck
+              on a login or captcha, it plays a sound and asks: “Need you: …” with
+              [Take over] [Retry] [Abort]. You handle it, click resume, and the loop continues.
+              When it finishes: a soft ding and a summary card — “14 actions, 2 min”.
+            </p>
+          </div>
+
+          <h3 style="margin-bottom: 1rem">Feature status</h3>
+          <table class="docs-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Feature</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Working</td>
+                <td>Control primitives</td>
+                <td>Screenshots, cursor, keyboard input, window focus — built on PowerShell, zero dependencies.</td>
+              </tr>
+              <tr>
+                <td>Working</td>
+                <td>Agent loop</td>
+                <td>LOOK → ACT → VERIFY in a single step — live screen OCR drives the loop, and every click/type/key/scroll ends with an auto-verify OCR snapshot.</td>
+              </tr>
+              <tr>
+                <td>In progress</td>
+                <td>Permission keys</td>
+                <td>computer:screenshot / computer:input / computer:window, wired into the existing allow / once / always / deny popups.</td>
+              </tr>
+              <tr>
+                <td>Working</td>
+                <td>Stuck watchdog</td>
+                <td>Detects frozen loops and capped action / spend limits — now also covers the live-OCR read step; plays a sound and asks you to take over.</td>
+              </tr>
+              <tr>
+                <td>In progress</td>
+                <td>Floating bar</td>
+                <td>Always-on-top bar where you type a task and watch every action live (WebView2 frameless window) — currently building.</td>
+              </tr>
+              <tr>
+                <td>In progress</td>
+                <td>Take over / Resume</td>
+                <td>When stuck on a login or captcha: [Take over] [Retry] [Abort] with instant input freeze — currently building.</td>
+              </tr>
+              <tr>
+                <td>Planned</td>
+                <td>Global panic hotkey</td>
+                <td>Ctrl+Alt+Q aborts any run instantly, no matter what.</td>
+              </tr>
+              <tr>
+                <td>Planned</td>
+                <td>Audit trail</td>
+                <td>Every run saved to ~/.loom/computer-runs/ with a full action log and screenshots.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 style="margin: 3rem 0 1rem">Roadmap</h3>
+          <div class="loop-grid">
+            <article class="loop-step reveal">
+              <span class="mode-badge">P1 · Working</span>
+              <h3>Core</h3>
+              <p>
+                Control primitives, permission keys, the `loom computer` command and the terminal
+                loop — now with live screen OCR, auto-verify and background operation. This is
+                what's running today.
+              </p>
+            </article>
+            <article class="loop-step reveal">
+              <span class="mode-badge">P2 · In progress</span>
+              <h3>The bar</h3>
+              <p>
+                The floating always-on-top bar, the /api/computer/* streaming transport, sound +
+                intervention + resume flow. Currently being built.
+              </p>
+            </article>
+            <article class="loop-step reveal">
+              <span class="mode-badge">P3 · Planned</span>
+              <h3>Polish</h3>
+              <p>
+                Vision-model validation, macOS / Linux primitives, and an optional separate
+                loom-computer package.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Safety model ---------- -->
+      <section class="section" id="safety" style="padding-top: 0">
+        <div class="container">
+          <div class="memory reveal">
+            <p class="eyebrow">safety model</p>
+            <h2 style="font-size: 1.5rem">
+              Non-negotiable, from day one
+            </h2>
+            <p style="margin-bottom: 1.25rem">
+              An agent that touches your computer earns trust by being interruptible and
+              auditable at every step.
+            </p>
+            <ul style="margin: 0 0 0 1.25rem; line-height: 1.9">
+              <li><strong>Opt-in twice</strong> — the core flag is off everywhere, and headless -p mode can never inject input.</li>
+              <li><strong>Every action asks first</strong> — screenshot, input and window permissions reuse the existing popup machinery.</li>
+              <li><strong>Ctrl+Alt+Q aborts instantly</strong> — a global panic hotkey, always available.</li>
+              <li><strong>Take-over freezes injection at the primitives level</strong> — the agent physically can't type while you're driving.</li>
+              <li><strong>Danger patterns apply to typed strings</strong> — password manager and vault processes are never touched.</li>
+              <li><strong>The current action is always visible</strong>, and the full log is saved after every run.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Also in beta ---------- -->
+      <section class="section" id="also-in-beta" style="padding-top: 0">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">also in beta</p>
+            <h2>Beyond Computer Use</h2>
+          </div>
+          <div class="modes-grid" style="grid-template-columns: repeat(2, 1fr)">
+            <article class="mode-card reveal">
+              <span class="mode-badge">In progress</span>
+              <h3>VS Code extension</h3>
+              <p>
+                Scaffolded v0.0.1 — chat terminal, selection Q&amp;A, docked Loom web panel with
+                health polling and a status-bar item. Being validated in the Extension Development
+                Host before publishing.
+              </p>
+            </article>
+            <article class="mode-card reveal">
+              <span class="mode-badge">Planned</span>
+              <h3>Desktop bar</h3>
+              <p>
+                A cross-platform packaged version of the floating bar (Tauri / Electron) is on the
+                radar if the WebView2 path ships well. Plus session cleanup tooling and
+                dependency-watch audits.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Try the beta ---------- -->
+      <section class="section" id="try-beta" style="padding-top: 0">
+        <div class="container">
+          <div class="section-head" style="max-width: none">
+            <p class="eyebrow">want to try the beta?</p>
+            <h2>Install the beta build</h2>
+            <p>
+              Things are moving fast and rough edges are expected — you'll be running the exact
+              build we're working on. Install it globally with npm:
+            </p>
+          </div>
+          <div class="install-box">
+            <span class="prompt">❯</span>
+            <span class="cmd" id="installCmd">npm install -g loomco</span>
+            <button class="copy-btn" id="copyBtn" aria-label="Copy install command">copy</button>
+          </div>
+          <p style="font-size: 0.875rem; color: var(--text-muted); margin-top: -2rem; margin-bottom: 3rem">
+            Requires Node.js 18+. Windows-first right now — macOS and Linux support is on the roadmap.
+          </p>
+
+          <div class="section-head" style="max-width: none">
+            <p class="eyebrow">feedback on the beta</p>
+            <h2>Beta exists because of feedback</h2>
+            <p>
+              If something breaks, feels weird, or you have an idea for Computer Use — open an
+              issue on GitHub and it goes straight into the build queue.
+            </p>
+          </div>
+          <div class="cta-buttons" style="justify-content: flex-start; margin-bottom: 3rem">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/toshalkumbhar8979-design/loomcode/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Share feedback</a
+            >
+            <span style="align-self: center; font-size: 0.8125rem; color: var(--text-muted)"
+              >Bug reports · feature ideas · UX complaints — all welcome</span
+            >
+          </div>
+
+          <div class="section-head" style="max-width: none">
+            <p class="eyebrow">full changelog</p>
+            <h2>Every notable change, version by version</h2>
+            <p>
+              Straight from CHANGELOG.md in the repo. Formatted per Keep a Changelog, versioned
+              per SemVer.
+            </p>
+          </div>
+          <div class="cta-buttons" style="justify-content: flex-start">
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/toshalkumbhar8979-design/loom/blob/main/CHANGELOG.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >View CHANGELOG.md</a
+            >
+            <a class="btn btn-secondary" href="/#install">Download</a>
+            <a class="btn btn-secondary" href="/docs.html">Read the docs</a>
+            <a class="btn btn-secondary" href="/">← Back home</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+<!-- ---------- Footer ---------- -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <a href="/#top" class="logo logo-ascii" aria-label="Loom Code — home">
+          <span class="loomcode-logo">loomcode</span>
+        </a>
+        <ul class="footer-links">
+          <li><a href="/#loop">Loop</a></li>
+          <li><a href="/#modes">Modes</a></li>
+          <li><a href="/docs.html">Docs</a></li>
+          <li><a href="/beta.html">Beta</a></li>
+          <li>
+            <a
+              href="https://github.com/toshalkumbhar8979-design/loomcode"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub</a
+            >
+          </li>
+        </ul>
+        <div class="footer-meta">
+          <a
+            class="footer-star"
+            href="https://github.com/toshalkumbhar8979-design/loomcode"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 2l2.9 6.26 6.6.56-5 4.36 1.5 6.45L12 16.9 5.99 19.63l1.5-6.45-5-4.36 6.6-.56L12 2z"
+              />
+            </svg>
+            <span>Star</span>
+          </a>
+          <span class="footer-license">MIT license</span>
+          <span class="footer-copy">© 2026 Loom &amp; Toshal Kumbhar</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ---------- Floating badge ---------- -->
+    <a
+      class="made-by"
+      href="https://github.com/toshalkumbhar8979-design"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Website created by Toshal — visit GitHub profile"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+      </svg>
+      <span>By Toshal</span>
+    </a>
+
+    <script src="/js/main.js"></script>
+  </body>
+</html>

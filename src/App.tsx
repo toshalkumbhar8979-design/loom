@@ -17,7 +17,7 @@ export default function App() {
           <Route path="/docs/:slug" element={<DocsArticlePage />} />
           <Route path="/beta" element={<BetaPage />} />
           <Route path="/launch" element={<LaunchPage />} />
-          <Route path="/docs.html" element={<Navigate to="/docs" replace />} />
+          <Route path="/docs.html" element={<DocsIndexPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <Footer />

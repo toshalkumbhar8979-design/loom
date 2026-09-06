@@ -29,10 +29,10 @@
     localStorage.setItem("loom-theme", theme);
   }
 
-  // Initial theme: stored preference > system preference > light
+  // Initial theme: stored preference > dark (default)
   if (storedTheme) {
     applyTheme(storedTheme);
-  } else if (prefersDark) {
+  } else {
     applyTheme("dark");
   }
 
