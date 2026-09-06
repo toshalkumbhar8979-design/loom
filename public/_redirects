@@ -1,4 +1,4 @@
-/docs /docs.html 200
-/docs/* /docs.html 200
-/beta /beta.html 200
-/launch /index.html 200
+/docs /docs/ 200
+/docs/* /docs/ 200
+/beta /beta/ 200
+/launch / 200
