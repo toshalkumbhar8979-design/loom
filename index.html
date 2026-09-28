@@ -9,6 +9,7 @@
     />
     <title>Loom — AI coding agent for the terminal</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#0B0A09" id="themeColor" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,13 +19,18 @@
     <link rel="stylesheet" href="/css/style.css" />
     <script>
       // Apply the saved theme before paint — dark is the default
-      document.documentElement.setAttribute(
-        "data-theme",
-        localStorage.getItem("loom-theme") || "dark"
-      );
+      var loomTheme = localStorage.getItem("loom-theme") || "dark";
+      document.documentElement.setAttribute("data-theme", loomTheme);
+      document.documentElement.className += " js";
+      var loomMeta = document.getElementById("themeColor");
+      if (loomMeta) {
+        loomMeta.setAttribute("content", loomTheme === "dark" ? "#0B0A09" : "#F6F4F0");
+      }
     </script>
   </head>
   <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+
     <!-- ---------- Nav ---------- -->
     <nav class="nav">
       <div class="nav-inner">
@@ -66,13 +72,15 @@
             aria-expanded="false"
             aria-controls="navLinks"
           >
-            ☰
+            <span class="nav-toggle-bars" aria-hidden="true"
+              ><span></span><span></span><span></span
+            ></span>
           </button>
         </div>
       </div>
     </nav>
 
-    <main>
+    <main id="main">
       <!-- ---------- Hero ---------- -->
       <header class="hero">
         <div class="hero-inner">
@@ -87,6 +95,11 @@
             <span class="cmd" id="installCmd">npm install -g loom-agent</span>
             <button class="copy-btn" id="copyBtn" aria-label="Copy install command">copy</button>
           </div>
+          <ul class="hero-meta">
+            <li>Free &amp; open source</li>
+            <li>MIT licensed</li>
+            <li>macOS · Linux · Windows</li>
+          </ul>
         </div>
 
         <div class="terminal-wrap">
@@ -106,7 +119,7 @@
       <!-- ---------- The loop ---------- -->
       <section class="section" id="loop">
         <div class="container">
-          <div class="section-head">
+          <div class="section-head reveal">
             <p class="eyebrow">the loop</p>
             <h2>One unified loop to read, run, ship, and observe code</h2>
             <p>
@@ -146,7 +159,7 @@
       <!-- ---------- Modes ---------- -->
       <section class="section" id="modes">
         <div class="container">
-          <div class="section-head">
+          <div class="section-head reveal">
             <p class="eyebrow">modes</p>
             <h2>Stay in control, or hand over the keys</h2>
             <p>Switch modes mid-session with a single command.</p>
@@ -186,7 +199,7 @@
       <!-- ---------- Tools ---------- -->
       <section class="section" id="tools">
         <div class="container">
-          <div class="section-head">
+          <div class="section-head reveal">
             <p class="eyebrow">tools</p>
             <h2>The hands Loom works with.</h2>
           </div>
@@ -319,7 +332,7 @@
             <span>Star</span>
           </a>
           <span class="footer-license">MIT license</span>
-          <span class="footer-copy">© 2026 Loom &amp; Toshal Kumbhar</span>
+          <span class="footer-copy">© 2026 loomcode</span>
         </div>
       </div>
     </footer>

@@ -27,6 +27,11 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("loom-theme", theme);
+
+    var meta = document.getElementById("themeColor");
+    if (meta) {
+      meta.setAttribute("content", theme === "dark" ? "#0B0A09" : "#F6F4F0");
+    }
   }
 
   // Initial theme: stored preference > dark (default)
@@ -43,23 +48,49 @@
     });
   }
 
-  /* ---------- Mobile nav toggle ---------- */
+  /* ---------- Mobile nav drawer ---------- */
   var navToggle = document.getElementById("navToggle");
   var navLinks = document.getElementById("navLinks");
 
+  function setNavOpen(open) {
+    if (!navToggle || !navLinks) return;
+    navLinks.classList.toggle("open", open);
+    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    document.documentElement.classList.toggle("nav-open", open);
+  }
+
   if (navToggle && navLinks) {
     navToggle.addEventListener("click", function () {
-      var open = navLinks.classList.toggle("open");
-      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      setNavOpen(!navLinks.classList.contains("open"));
     });
 
     // Close the menu when a link is clicked
     navLinks.addEventListener("click", function (e) {
-      if (e.target.tagName === "A") {
-        navLinks.classList.remove("open");
-        navToggle.setAttribute("aria-expanded", "false");
+      if (e.target.closest("a")) setNavOpen(false);
+    });
+
+    // Close on Escape and return focus to the toggle
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && navLinks.classList.contains("open")) {
+        setNavOpen(false);
+        navToggle.focus();
       }
     });
+
+    // Close when tapping anywhere outside the drawer
+    document.addEventListener("click", function (e) {
+      if (!navLinks.classList.contains("open")) return;
+      if (e.target.closest("#navLinks") || e.target.closest("#navToggle")) return;
+      setNavOpen(false);
+    });
+
+    // Reset the drawer when the layout switches back to the desktop nav
+    var desktopNav = window.matchMedia("(min-width: 900px)");
+    if (desktopNav.addEventListener) {
+      desktopNav.addEventListener("change", function (e) {
+        if (e.matches) setNavOpen(false);
+      });
+    }
   }
 
   /* ---------- Copy install command ---------- */
@@ -263,28 +294,77 @@
     }
   }
 
+  /* ---------- Home: highlight the nav link for the section in view ---------- */
+  var navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
+  var spyTargets = [];
+
+  navAnchors.forEach(function (link) {
+    var id = link.getAttribute("href").slice(1);
+    var el = id ? document.getElementById(id) : null;
+    if (el) spyTargets.push({ link: link, el: el });
+  });
+
+  if (spyTargets.length && "IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        spyTargets.forEach(function (item) {
+          item.link.classList.toggle("active", item.el === entry.target);
+        });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+
+    spyTargets.forEach(function (item) {
+      spy.observe(item.el);
+    });
+  }
+
   /* ---------- Docs: tabbed sections ---------- */
   var docSections = document.querySelectorAll(".docs-section");
   var docNavLinks = document.querySelectorAll(".docs-nav a[data-section]");
+  var docsSidebar = document.querySelector(".docs-sidebar");
 
-  function showSection(name) {
+  // Wide tables scroll inside their own container so the page never scrolls sideways
+  document.querySelectorAll(".docs-table").forEach(function (table) {
+    var parent = table.parentNode;
+    if (parent && parent.classList && parent.classList.contains("table-scroll")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "table-scroll";
+    wrap.setAttribute("tabindex", "0");
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("aria-label", "Scrollable table");
+    parent.insertBefore(wrap, table);
+    wrap.appendChild(table);
+  });
+
+  function showSection(name, scrollChip) {
     if (!name) return;
     docSections.forEach(function (section) {
       section.classList.toggle("active", section.id === "section-" + name);
     });
     docNavLinks.forEach(function (link) {
-      link.classList.toggle("active", link.getAttribute("data-section") === name);
+      var active = link.getAttribute("data-section") === name;
+      link.classList.toggle("active", active);
+      if (active) {
+        link.setAttribute("aria-current", "true");
+        var chipRow = docsSidebar && docsSidebar.scrollWidth > docsSidebar.clientWidth + 4;
+        if (scrollChip && chipRow && link.scrollIntoView) {
+          link.scrollIntoView({ block: "nearest", inline: "center" });
+        }
+      } else {
+        link.removeAttribute("aria-current");
+      }
     });
   }
 
   if (docSections.length && docNavLinks.length) {
-    // Handle hash on load (e.g. docs.html#lsp) and hashchange events
+    // Handle hash on load (e.g. /docs/#lsp) and hashchange events
     function handleHash() {
       var hash = window.location.hash.replace("#", "");
       if (hash && document.getElementById("section-" + hash)) {
-        showSection(hash);
+        showSection(hash, false);
       } else {
-        showSection("install");
+        showSection("install", false);
       }
     }
 
@@ -293,13 +373,15 @@
       link.addEventListener("click", function (e) {
         e.preventDefault();
         var name = link.getAttribute("data-section");
-        showSection(name);
+        showSection(name, true);
         history.replaceState(null, "", "#" + name);
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
-    window.addEventListener("hashchange", handleHash);
+    window.addEventListener("hashchange", function () {
+      handleHash();
+    });
     handleHash();
   }
 })();
