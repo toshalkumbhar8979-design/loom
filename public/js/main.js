@@ -633,7 +633,6 @@
   var clReleases = document.getElementById("clReleases");
 
   if (clTimeline && clReleases) {
-    var clLoading = document.getElementById("clLoading");
     var clEmpty = document.getElementById("clEmpty");
     var clSearch = document.getElementById("clSearch");
     var clFilters = document.getElementById("clFilters");
@@ -999,6 +998,30 @@
       });
     }
 
+    function silentRefreshRemote() {
+      var rawUrl =
+        clData.changelogRawUrl ||
+        "https://raw.githubusercontent.com/toshalkumbhar8979-design/loomcode/main/CHANGELOG.md";
+      fetch(rawUrl, { cache: "no-cache" })
+        .then(function (r) {
+          return r.ok ? r.text() : null;
+        })
+        .then(function (md) {
+          if (!md || md.indexOf("## [") === -1) return;
+          var liveReleases = parseMarkdownChangelog(md);
+          if (!liveReleases.length) return;
+          // Only re-render when the remote log actually differs (zero flicker)
+          if (JSON.stringify(liveReleases) !== JSON.stringify(clData.releases)) {
+            clData.releases = liveReleases;
+            updateStatsUI();
+            if (activeTab === "releases") renderReleases();
+          }
+        })
+        .catch(function () {
+          /* silently keep current snapshot */
+        });
+    }
+
     fetch("/data/changelog.json")
       .then(function (res) {
         if (!res.ok) throw new Error("Failed to load changelog.json");
@@ -1006,35 +1029,13 @@
       })
       .then(function (data) {
         clData = data;
-        if (clLoading) clLoading.hidden = true;
         updateStatsUI();
         renderActiveView();
-
-        // Live-sync latest releases directly from GitHub raw CHANGELOG.md
-        var rawUrl =
-          data.changelogRawUrl ||
-          "https://raw.githubusercontent.com/toshalkumbhar8979-design/loomcode/main/CHANGELOG.md";
-        return fetch(rawUrl)
-          .then(function (r) {
-            return r.ok ? r.text() : null;
-          })
-          .then(function (md) {
-            if (!md || md.indexOf("## [") === -1) return;
-            var liveReleases = parseMarkdownChangelog(md);
-            if (liveReleases.length) {
-              clData.releases = liveReleases;
-              updateStatsUI();
-              if (activeTab === "releases") renderReleases();
-            }
-          })
-          .catch(function () {
-            /* keep build-time changelog silently */
-          });
+        silentRefreshRemote();
       })
       .catch(function () {
-        if (clLoading) clLoading.hidden = true;
-        if (clResultMeta) clResultMeta.textContent = "Could not load changelog.";
-        if (clEmpty) clEmpty.hidden = false;
+        // Fallback directly to live GitHub CHANGELOG.md if local JSON isn't available
+        silentRefreshRemote();
       });
   }
 
