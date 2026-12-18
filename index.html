@@ -2,37 +2,37 @@
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
-      content="Loom is an AI coding agent that lives in your terminal. You type a message — it reads your project, runs tools, and does the work. In a loop. Until it's done."
+      content="Loom is an AI coding agent that lives in your terminal. You describe it — it reads your project, runs real tools, verifies its work, and finishes the job."
     />
     <title>Loom — AI coding agent for the terminal</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <meta name="theme-color" content="#0B0A09" id="themeColor" />
+    <meta name="theme-color" content="#050608" id="themeColor" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/css/style.css" />
     <script>
-      // Apply the saved theme before paint — dark is the default
       var loomTheme = localStorage.getItem("loom-theme") || "dark";
       document.documentElement.setAttribute("data-theme", loomTheme);
       document.documentElement.className += " js";
       var loomMeta = document.getElementById("themeColor");
       if (loomMeta) {
-        loomMeta.setAttribute("content", loomTheme === "dark" ? "#0B0A09" : "#F6F4F0");
+        loomMeta.setAttribute("content", loomTheme === "dark" ? "#050608" : "#f8fafc");
       }
     </script>
   </head>
   <body id="top">
+    <div class="scroll-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- ---------- Nav ---------- -->
-    <nav class="nav">
+    <!-- ---------- Floating Glass Nav ---------- -->
+    <nav class="nav" aria-label="Primary navigation">
       <div class="nav-inner">
         <a href="#top" class="logo logo-ascii" aria-label="Loom Code — home">
           <span class="loomcode-logo">loomcode</span>
@@ -43,7 +43,7 @@
           <li><a href="#modes">Modes</a></li>
           <li><a href="#tools">Tools</a></li>
           <li><a href="/docs/">Docs</a></li>
-          <li><a href="/beta/">Beta</a></li>
+          <li><a href="/changelog/">Changelog <span class="nav-badge">git</span></a></li>
         </ul>
 
         <div class="nav-actions">
@@ -61,215 +61,380 @@
             </svg>
             <span>GitHub</span>
           </a>
-          <button class="theme-toggle" id="themeToggle" aria-label="Toggle light / dark theme">
-            <span class="icon-moon" aria-hidden="true">☾</span>
-            <span class="icon-sun" aria-hidden="true">☀</span>
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="Toggle light or dark theme"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
           </button>
           <button
             class="nav-toggle"
             id="navToggle"
-            aria-label="Toggle menu"
+            type="button"
+            aria-label="Toggle navigation menu"
             aria-expanded="false"
             aria-controls="navLinks"
           >
-            <span class="nav-toggle-bars" aria-hidden="true"
-              ><span></span><span></span><span></span
-            ></span>
+            <span class="nav-toggle-bars" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
           </button>
         </div>
       </div>
     </nav>
+    <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
 
     <main id="main">
-      <!-- ---------- Hero ---------- -->
+      <!-- ---------- Centered Cinematic Hero ---------- -->
       <header class="hero">
         <div class="hero-inner">
-          <p class="eyebrow">loom — ai coding agent</p>
-          <h1>You describe it.<br /><span class="accent">Loom does it.</span></h1>
-          <p class="sub">
-            Loom lives in your terminal. Type a message — it reads your project, runs
-            real tools, and does the work. In a loop. Until it's done.
+          <a href="/changelog/" class="eyebrow eyebrow--pill hero-anim" style="--d: 0ms">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span><strong>v1.2.44</strong> · live screen OCR &amp; git changelog</span>
+            <span aria-hidden="true">→</span>
+          </a>
+
+          <h1 class="hero-title hero-anim" style="--d: 80ms">
+            You describe it.<br />
+            <span class="grad">Loom does it.</span>
+          </h1>
+
+          <p class="hero-sub hero-anim" style="--d: 160ms">
+            An open-source AI coding agent that lives in your terminal. It reads your project,
+            runs real tools, edits code with clean inline diffs, and verifies its own work —
+            in a loop, until it’s done.
           </p>
-          <div class="install-box">
-            <span class="prompt">❯</span>
+
+          <div class="install-box hero-anim" style="--d: 230ms">
+            <span class="prompt" aria-hidden="true">❯</span>
             <span class="cmd" id="installCmd">npm install -g loom-agent</span>
-            <button class="copy-btn" id="copyBtn" aria-label="Copy install command">copy</button>
+            <button class="copy-btn" id="copyBtn" type="button" aria-label="Copy install command">
+              copy
+            </button>
           </div>
-          <ul class="hero-meta">
-            <li>Free &amp; open source</li>
+
+          <div class="hero-actions hero-anim" style="--d: 300ms">
+            <a class="btn btn-primary" href="/docs/">
+              <span>Read the docs</span>
+              <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </a>
+            <a class="btn btn-secondary" href="/changelog/">
+              <span>Git changelog</span>
+            </a>
+          </div>
+
+          <ul class="hero-meta hero-anim" style="--d: 360ms">
             <li>MIT licensed</li>
+            <li>180+ providers</li>
             <li>macOS · Linux · Windows</li>
           </ul>
-        </div>
 
-        <div class="terminal-wrap">
-          <div class="terminal">
-            <div class="terminal-bar">
-              <span class="terminal-dot"></span>
-              <span class="terminal-dot"></span>
-              <span class="terminal-dot"></span>
-              <span class="terminal-title">loom — agent session</span>
+          <div class="terminal-wrap hero-anim" style="--d: 420ms">
+            <div class="terminal-glow" aria-hidden="true"></div>
+            <div class="terminal" aria-label="Interactive Loom agent terminal demo">
+              <div class="terminal-bar">
+                <div class="terminal-dots" aria-hidden="true">
+                  <span class="terminal-dot"></span>
+                  <span class="terminal-dot"></span>
+                  <span class="terminal-dot"></span>
+                </div>
+                <div class="terminal-tabs" role="tablist" aria-label="Demo mode">
+                  <button class="term-tab active" type="button" role="tab" aria-selected="true" data-demo="build">build</button>
+                  <button class="term-tab" type="button" role="tab" aria-selected="false" data-demo="plan">plan</button>
+                  <button class="term-tab" type="button" role="tab" aria-selected="false" data-demo="acp">acp</button>
+                </div>
+                <button class="term-replay" id="termReplay" type="button" aria-label="Replay terminal demo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  <span>replay</span>
+                </button>
+              </div>
+              <div class="terminal-body" id="termBody" aria-live="polite"></div>
+              <div class="terminal-status">
+                <div class="terminal-status-left">
+                  <span class="status-mode" id="termStatusMode">Build · all tools</span>
+                  <span>·</span>
+                  <span>~/myproject</span>
+                </div>
+                <span class="status-conn">connected</span>
+              </div>
             </div>
-            <div class="terminal-body" id="termBody"></div>
           </div>
         </div>
       </header>
 
-
-      <!-- ---------- The loop ---------- -->
-      <section class="section" id="loop">
+      <!-- ---------- The Loop ---------- -->
+      <section class="section section--bordered" id="loop">
         <div class="container">
           <div class="section-head reveal">
             <p class="eyebrow">the loop</p>
-            <h2>One unified loop to read, run, ship, and observe code</h2>
+            <h2>One unified loop to read, act, and verify.</h2>
             <p>
-              Every request runs the same agentic loop — no modes to manage, nothing
-              to babysit. Loom plans, acts, and verifies on its own.
+              Every request runs through the same disciplined agentic loop — no copy-paste
+              detours, no modes to babysit. Loom reads your code, runs real tools, and verifies
+              its own work.
             </p>
           </div>
-          <div class="loop-grid">
-            <article class="loop-step reveal">
-              <span class="loop-num">01</span>
+
+          <div class="loop-rail">
+            <article class="card loop-step reveal" style="--delay: 0ms">
+              <div class="loop-step-top">
+                <span class="loop-verb">read</span>
+                <span class="loop-index">01</span>
+              </div>
               <h3>It reads your project</h3>
               <p>
-                Files, symbols, structure — Loom builds a picture of the codebase
-                before it touches anything.
+                Symbols, imports, conventions, and <code>LOOM.md</code> — Loom builds a grounded
+                map of your codebase before touching a single line.
               </p>
+              <div class="loop-snippet">
+                <span class="hl">→ grep</span> "authToken" src/ <span class="ok">· 3 matches</span>
+              </div>
             </article>
-            <article class="loop-step reveal">
-              <span class="loop-num">02</span>
+
+            <article class="card loop-step reveal" style="--delay: 90ms">
+              <div class="loop-step-top">
+                <span class="loop-verb">run</span>
+                <span class="loop-index">02</span>
+              </div>
               <h3>It runs real tools</h3>
               <p>
-                Reads and writes files, patches code, runs shell commands, searches,
-                and fetches from the web — for real, not simulated.
+                Reads and writes files, applies surgical patches, executes shell commands, calls
+                MCP servers, and fetches live web docs for real.
               </p>
+              <div class="loop-snippet">
+                <span class="hl">← edit</span> src/auth.ts <span class="ok">+4 -2</span>
+              </div>
             </article>
-            <article class="loop-step reveal">
-              <span class="loop-num">03</span>
+
+            <article class="card loop-step reveal" style="--delay: 180ms">
+              <div class="loop-step-top">
+                <span class="loop-verb">verify</span>
+                <span class="loop-index">03</span>
+              </div>
               <h3>It verifies the result</h3>
               <p>
-                Tests, builds, output — Loom checks its own work and keeps going
-                until the job is actually done.
+                Builds, tests, and LSP diagnostics run right after the edit. If anything fails,
+                Loom reads the error and keeps iterating.
               </p>
+              <div class="loop-snippet">
+                <span class="hl">$ npm test</span> <span class="ok">✓ 12 passed · 0 failed</span>
+              </div>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Real TUI Showcase ---------- -->
+      <section class="section section--bordered" id="preview">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="eyebrow">native terminal ui</p>
+            <h2>Built for speed inside your terminal.</h2>
+            <p>
+              Borderless OpenTUI panels, live streaming thoughts, inline diffs, and a single
+              bundled runtime — install once and build anywhere.
+            </p>
+          </div>
+
+          <div class="showcase-frame reveal">
+            <div class="showcase-bar">
+              <span>loom — welcome session</span>
+              <span>Act · Auto-approve · ready</span>
+            </div>
+            <div class="showcase-img-wrap">
+              <img
+                src="/first-run.png"
+                alt="The Loom Code welcome screen inside the terminal with the blue ASCII emblem, Ask anything prompt, Act mode, and auto-approve enabled"
+                loading="lazy"
+                width="1024"
+                height="722"
+              />
+            </div>
+            <div class="showcase-meta">
+              <div class="showcase-stat">
+                <strong>180+</strong>
+                <span>Providers via models.dev</span>
+              </div>
+              <div class="showcase-stat">
+                <strong>~0.4s</strong>
+                <span>Persistent warm local OCR</span>
+              </div>
+              <div class="showcase-stat">
+                <strong>Zero</strong>
+                <span>Telemetry or vendor lock-in</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- ---------- Modes ---------- -->
-      <section class="section" id="modes">
+      <section class="section section--bordered" id="modes">
         <div class="container">
           <div class="section-head reveal">
             <p class="eyebrow">modes</p>
-            <h2>Stay in control, or hand over the keys</h2>
-            <p>Switch modes mid-session with a single command.</p>
+            <h2>Stay in control, or hand over the keys.</h2>
+            <p>
+              Every tool call is gated by your active mode. Cycle mid-session with one keystroke
+              or toggle session-wide auto-approval anytime.
+            </p>
           </div>
+
           <div class="modes-grid">
-            <article class="mode-card reveal">
-              <span class="mode-badge">interactive</span>
+            <article class="card mode-card reveal" style="--delay: 0ms">
+              <div class="mode-head">
+                <span class="mode-badge">interactive</span>
+                <span class="mode-key">ask each time</span>
+              </div>
               <h3>Interactive</h3>
-              <p>Loom proposes, you approve. Every tool call is confirmed before it runs.</p>
-              <ul>
-                <li>review each action</li>
-                <li>great for new codebases</li>
+              <p>Loom proposes every edit and shell command, waiting for your approval before anything runs.</p>
+              <ul class="mode-list">
+                <li>Review each file patch &amp; command</li>
+                <li>Ideal for unfamiliar repositories</li>
               </ul>
             </article>
-            <article class="mode-card reveal">
-              <span class="mode-badge">auto</span>
+
+            <article class="card mode-card mode-card--featured reveal" style="--delay: 90ms">
+              <div class="mode-head">
+                <span class="mode-badge">build · auto</span>
+                <span class="mode-key">shift+tab</span>
+              </div>
               <h3>Autonomous</h3>
-              <p>Loom works until the job is done. You describe the goal; it handles the rest.</p>
-              <ul>
-                <li>runs tools without asking</li>
-                <li>self-verifies with tests</li>
+              <p>Describe the goal and let Loom run tools, patch code, and self-verify with tests until it ships.</p>
+              <ul class="mode-list">
+                <li>All tools enabled with safety guards</li>
+                <li>Doom-loop &amp; dangerous-cmd protection</li>
               </ul>
             </article>
-            <article class="mode-card reveal">
-              <span class="mode-badge">plan</span>
+
+            <article class="card mode-card reveal" style="--delay: 180ms">
+              <div class="mode-head">
+                <span class="mode-badge">plan</span>
+                <span class="mode-key">read-only</span>
+              </div>
               <h3>Plan</h3>
-              <p>Think before doing. Loom maps out the approach and waits for your go-ahead.</p>
-              <ul>
-                <li>read-only exploration</li>
-                <li>a plan you can edit</li>
+              <p>Explore architecture and map out an approach safely with zero mutations before committing to edits.</p>
+              <ul class="mode-list">
+                <li>Read, glob, grep, webfetch only</li>
+                <li>Delegates research to subagents</li>
               </ul>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- ---------- Tools ---------- -->
-      <section class="section" id="tools">
+      <!-- ---------- Tools Bento ---------- -->
+      <section class="section section--bordered" id="tools">
         <div class="container">
           <div class="section-head reveal">
             <p class="eyebrow">tools</p>
             <h2>The hands Loom works with.</h2>
+            <p>
+              Native tools run directly in your local environment with strict permission rules,
+              inline diff output, and instant extensibility via MCP.
+            </p>
           </div>
-          <div class="tools-grid">
-            <div class="tool-item reveal">
-              <div class="tool-name">read</div>
-              <div class="tool-desc">Read a file or directory.</div>
-            </div>
-            <div class="tool-item reveal">
-              <div class="tool-name">write</div>
-              <div class="tool-desc">Create or overwrite a file.</div>
-            </div>
-            <div class="tool-item reveal">
-              <div class="tool-name">edit</div>
-              <div class="tool-desc">Patch a specific part of a file.</div>
-            </div>
-            <div class="tool-item reveal">
+
+          <div class="tools-bento">
+            <div class="card tool-card tool-card--wide reveal" style="--delay: 0ms">
+              <span class="tool-glyph" aria-hidden="true">$</span>
               <div class="tool-name">bash</div>
-              <div class="tool-desc">Run shell commands for real.</div>
+              <div class="tool-desc">Run real shell commands — builds, tests, git workflows, and scripts — with collapsible output blocks and automatic diff tracking.</div>
             </div>
-            <div class="tool-item reveal">
+
+            <div class="card tool-card reveal" style="--delay: 45ms">
+              <span class="tool-glyph" aria-hidden="true">→</span>
+              <div class="tool-name">read</div>
+              <div class="tool-desc">Inspect files and directories cleanly, with sensitive-file guards.</div>
+            </div>
+
+            <div class="card tool-card reveal" style="--delay: 90ms">
+              <span class="tool-glyph" aria-hidden="true">#</span>
+              <div class="tool-name">write</div>
+              <div class="tool-desc">Create new files with inline preview blocks in the transcript.</div>
+            </div>
+
+            <div class="card tool-card reveal" style="--delay: 135ms">
+              <span class="tool-glyph" aria-hidden="true">←</span>
+              <div class="tool-name">edit</div>
+              <div class="tool-desc">Apply surgical patches with crisp +/- diff rendering.</div>
+            </div>
+
+            <div class="card tool-card reveal" style="--delay: 180ms">
+              <span class="tool-glyph" aria-hidden="true">✱</span>
               <div class="tool-name">grep</div>
-              <div class="tool-desc">Search symbols, patterns, text.</div>
+              <div class="tool-desc">Fast symbol, regex, and pattern search across your repo.</div>
             </div>
-            <div class="tool-item reveal">
+
+            <div class="card tool-card reveal" style="--delay: 225ms">
+              <span class="tool-glyph" aria-hidden="true">◇</span>
               <div class="tool-name">glob</div>
-              <div class="tool-desc">Match files by name.</div>
+              <div class="tool-desc">Match files and directories by pattern in milliseconds.</div>
             </div>
-            <div class="tool-item reveal">
+
+            <div class="card tool-card reveal" style="--delay: 270ms">
+              <span class="tool-glyph" aria-hidden="true">↗</span>
               <div class="tool-name">webfetch</div>
-              <div class="tool-desc">Pull live information from the web.</div>
+              <div class="tool-desc">Pull live docs from the web with SSRF guards &amp; DNS checks.</div>
             </div>
-            <div class="tool-item reveal">
-              <div class="tool-name">MCP</div>
-              <div class="tool-desc">Connect outside tools and services.</div>
+
+            <div class="card tool-card tool-card--wide reveal" style="--delay: 315ms">
+              <span class="tool-glyph" aria-hidden="true">⊞</span>
+              <div class="tool-name">MCP &amp; subagents</div>
+              <div class="tool-desc">Connect GitHub, databases, search, and custom servers with one-line <code>/mcp add</code> — or delegate focused subtasks to <code>@explore</code> and <code>@scout</code>.</div>
             </div>
           </div>
         </div>
       </section>
 
-
       <!-- ---------- Memory ---------- -->
-      <section class="section" id="memory">
+      <section class="section section--bordered" id="memory">
         <div class="container">
-          <div class="memory reveal">
-            <div class="memory-grid">
-              <div>
-                <p class="eyebrow">memory</p>
-                <h2>It remembers your project</h2>
-                <p>
-                  A single <strong>LOOM.md</strong> file keeps everything Loom knows
-                  about your project — conventions, commands, context. Check it into
-                  git so the whole team shares the same agent.
-                </p>
+          <div class="memory-panel reveal">
+            <div class="memory-copy">
+              <p class="eyebrow">memory</p>
+              <h2>It remembers your project.</h2>
+              <p>
+                A single <strong>LOOM.md</strong> file keeps your stack, commands, architecture
+                notes, and team conventions. Check it into git so every teammate — and every session —
+                starts with the exact same context.
+              </p>
+              <div class="memory-chips">
+                <span class="chip">LOOM.md</span>
+                <span class="chip">/graph browser view</span>
+                <span class="chip">[[wikilink]] nodes</span>
+                <span class="chip">git-friendly</span>
               </div>
-              <div class="memory-file">
-                <div class="memory-file-bar">
-                  <span>LOOM.md</span>
-                  <span>~/myproject</span>
-                </div>
-                <div class="memory-file-body">
-                  <span class="key"># Project</span><br />
-                  <span class="val">TypeScript monorepo, pnpm workspaces.</span><br /><br />
-                  <span class="key"># Commands</span><br />
-                  <span class="val">pnpm test — vitest across packages</span><br />
-                  <span class="val">pnpm lint — eslint + prettier</span><br /><br />
-                  <span class="key"># Conventions</span><br />
-                  <span class="val">Named exports. No default exports.</span>
-                  <span class="term-cursor"></span>
-                </div>
+            </div>
+
+            <div class="memory-file">
+              <div class="memory-file-bar">
+                <span class="file-name">LOOM.md</span>
+                <span>~/myproject</span>
+              </div>
+              <div class="memory-file-body">
+                <span class="key"># Project</span><br />
+                <span class="val">TypeScript monorepo, pnpm workspaces.</span><br /><br />
+                <span class="key"># Commands</span><br />
+                <span class="val">pnpm test — vitest across packages</span><br />
+                <span class="val">pnpm lint — eslint + prettier</span><br /><br />
+                <span class="key"># Conventions</span><br />
+                <span class="val">Named exports. Strict TS. Small PRs.</span><br />
+                <span class="cmt">[[auth-flow]] · [[release-checklist]]</span>
+                <span class="term-cursor" aria-hidden="true"></span>
               </div>
             </div>
           </div>
@@ -277,20 +442,30 @@
       </section>
 
       <!-- ---------- CTA ---------- -->
-      <section class="cta-band">
+      <section class="cta-band" id="install">
         <div class="container">
-          <p class="eyebrow">get started</p>
-          <h2>One command. Then type what you want done.</h2>
-          <p>Free and open source. Works on macOS, Linux, and Windows.</p>
-          <div class="cta-buttons">
-            <a
-              class="btn btn-primary"
-              href="https://github.com/toshalkumbhar8979-design/loomcode"
-              target="_blank"
-              rel="noopener noreferrer"
-              >View source</a
-            >
-            <a class="btn btn-secondary" href="/docs/">Read the docs</a>
+          <div class="cta-box reveal">
+            <p class="eyebrow">get started</p>
+            <h2>One command. Then type what you want done.</h2>
+            <p>
+              Free, open source, and MIT licensed. Runs on macOS, Linux, and Windows — in your
+              terminal, your editor via ACP, or your browser via <code>loom web</code>.
+            </p>
+            <div class="cta-buttons">
+              <a
+                class="btn btn-primary"
+                href="https://github.com/toshalkumbhar8979-design/loomcode"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>View source on GitHub</span>
+                <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </a>
+              <a class="btn btn-secondary" href="/docs/">Read the docs</a>
+              <a class="btn btn-ghost" href="/changelog/">Git changelog →</a>
+            </div>
           </div>
         </div>
       </section>
@@ -307,7 +482,7 @@
           <li><a href="#modes">Modes</a></li>
           <li><a href="#tools">Tools</a></li>
           <li><a href="/docs/">Docs</a></li>
-          <li><a href="/beta/">Beta</a></li>
+          <li><a href="/changelog/">Changelog</a></li>
           <li>
             <a
               href="https://github.com/toshalkumbhar8979-design/loomcode"
@@ -331,9 +506,12 @@
             </svg>
             <span>Star</span>
           </a>
-          <span class="footer-license">MIT license</span>
-          <span class="footer-copy">© 2026 loomcode</span>
+          <span>MIT license</span>
+          <span>© 2026 loomcode</span>
         </div>
+      </div>
+      <div class="footer-wordmark" aria-hidden="true">
+        <span>loomcode</span>
       </div>
     </footer>
 
@@ -345,7 +523,7 @@
       rel="noopener noreferrer"
       aria-label="Website created by Toshal — visit GitHub profile"
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
       </svg>
       <span>By Toshal</span>
@@ -354,4 +532,3 @@
     <script src="/js/main.js"></script>
   </body>
 </html>
-

@@ -4,8 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/postbuild.mjs",
+    "dev": "node scripts/generate-changelog.mjs && vite",
+    "changelog": "node scripts/generate-changelog.mjs",
+    "build": "node scripts/generate-changelog.mjs && tsc --noEmit && vite build && node scripts/postbuild.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

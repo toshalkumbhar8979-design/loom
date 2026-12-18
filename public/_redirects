@@ -1,4 +1,4 @@
 /docs /docs/ 200
 /docs/* /docs/ 200
-/beta /beta/ 200
+/changelog /changelog/ 200
 /launch / 200

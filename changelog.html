@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Loom Code changelog — live git commit history and full release notes for every version."
+    />
+    <title>Changelog — Loom, AI coding agent for the terminal</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#050608" id="themeColor" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script>
+      var loomTheme = localStorage.getItem("loom-theme") || "dark";
+      document.documentElement.setAttribute("data-theme", loomTheme);
+      document.documentElement.className += " js";
+      var loomMeta = document.getElementById("themeColor");
+      if (loomMeta) {
+        loomMeta.setAttribute("content", loomTheme === "dark" ? "#050608" : "#f8fafc");
+      }
+    </script>
+  </head>
+  <body id="top" class="changelog-page">
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- ---------- Floating Glass Nav ---------- -->
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="nav-inner">
+        <a href="/#top" class="logo logo-ascii" aria-label="Loom Code — home">
+          <span class="loomcode-logo">loomcode</span>
+        </a>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="/#loop">How it works</a></li>
+          <li><a href="/#modes">Modes</a></li>
+          <li><a href="/#tools">Tools</a></li>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/changelog/" class="active" aria-current="page">Changelog <span class="nav-badge">git</span></a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a
+            class="github-btn"
+            href="https://github.com/toshalkumbhar8979-design/loomcode"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Loom on GitHub"
+          >
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+              />
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="Toggle light or dark theme"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
+          <button
+            class="nav-toggle"
+            id="navToggle"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="navLinks"
+          >
+            <span class="nav-toggle-bars" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </nav>
+    <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
+
+    <main id="main">
+      <!-- ---------- Changelog Hero ---------- -->
+      <header class="cl-hero">
+        <div class="cl-hero-inner">
+          <div class="hero-anim" style="--d: 0ms">
+            <p class="eyebrow">changelog</p>
+            <h1>Every commit,<br />every release.</h1>
+            <p>
+              Automatically generated directly from this repository’s <strong>git log</strong>
+              and <strong>CHANGELOG.md</strong> — filter by commit type, search instantly,
+              copy any commit hash, or jump straight to the diff on GitHub.
+            </p>
+          </div>
+
+          <div class="cl-stats hero-anim" style="--d: 120ms">
+            <div class="cl-stat">
+              <strong class="accent" id="clStatCommits">—</strong>
+              <span>Git commits</span>
+            </div>
+            <div class="cl-stat">
+              <strong id="clStatVersion">v1.2.44</strong>
+              <span>Latest release</span>
+            </div>
+            <div class="cl-stat">
+              <strong id="clStatReleases">—</strong>
+              <span>Releases logged</span>
+            </div>
+            <div class="cl-stat">
+              <strong id="clStatUpdated">—</strong>
+              <span>Last commit</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ---------- Sticky Controls ---------- -->
+      <div class="cl-controls-wrap">
+        <div class="cl-controls">
+          <div class="cl-tabs" role="tablist" aria-label="Changelog view">
+            <button
+              class="cl-tab active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="clPanelGit"
+              data-cl-tab="git"
+            >
+              <span>Git Log</span>
+              <span class="cl-tab-count" id="clCountGit"></span>
+            </button>
+            <button
+              class="cl-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="clPanelReleases"
+              data-cl-tab="releases"
+            >
+              <span>Releases</span>
+              <span class="cl-tab-count" id="clCountReleases"></span>
+            </button>
+          </div>
+
+          <div class="cl-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="search"
+              id="clSearch"
+              class="cl-search"
+              placeholder="Search commits, hashes, features…"
+              aria-label="Search changelog"
+            />
+          </div>
+
+          <div class="cl-filters" id="clFilters" aria-label="Filter commits by type">
+            <button class="filter-chip active" type="button" data-filter="all">All</button>
+            <button class="filter-chip" type="button" data-filter="feat">feat</button>
+            <button class="filter-chip" type="button" data-filter="fix">fix</button>
+            <button class="filter-chip" type="button" data-filter="docs">docs</button>
+            <button class="filter-chip" type="button" data-filter="chore">chore</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- Body ---------- -->
+      <section class="cl-body" aria-live="polite">
+        <div class="cl-meta-bar">
+          <span class="cl-branch-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="6" y1="3" x2="6" y2="15" />
+              <circle cx="18" cy="6" r="3" />
+              <circle cx="6" cy="18" r="3" />
+              <path d="M18 9a9 9 0 0 1-9 9" />
+            </svg>
+            <span id="clBranch">main</span>
+          </span>
+          <span id="clResultMeta">Loading git changelog…</span>
+        </div>
+
+        <div class="cl-loading" id="clLoading">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+        </div>
+
+        <div class="cl-panel active" id="clPanelGit" role="tabpanel">
+          <div class="cl-timeline" id="clTimeline"></div>
+        </div>
+
+        <div class="cl-panel" id="clPanelReleases" role="tabpanel">
+          <div class="cl-releases" id="clReleases"></div>
+        </div>
+
+        <div class="cl-empty" id="clEmpty" hidden>
+          <h3>No matching entries</h3>
+          <p style="margin-top: 0.4rem;">Try clearing your search or switching filters.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ---------- Footer ---------- -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <a href="/#top" class="logo logo-ascii" aria-label="Loom Code — home">
+          <span class="loomcode-logo">loomcode</span>
+        </a>
+        <ul class="footer-links">
+          <li><a href="/#loop">Loop</a></li>
+          <li><a href="/#modes">Modes</a></li>
+          <li><a href="/#tools">Tools</a></li>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/changelog/">Changelog</a></li>
+          <li>
+            <a
+              href="https://github.com/toshalkumbhar8979-design/loomcode"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub</a
+            >
+          </li>
+        </ul>
+        <div class="footer-meta">
+          <a
+            class="footer-star"
+            href="https://github.com/toshalkumbhar8979-design/loomcode"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 2l2.9 6.26 6.6.56-5 4.36 1.5 6.45L12 16.9 5.99 19.63l1.5-6.45-5-4.36 6.6-.56L12 2z"
+              />
+            </svg>
+            <span>Star</span>
+          </a>
+          <span>MIT license</span>
+          <span>© 2026 loomcode</span>
+        </div>
+      </div>
+      <div class="footer-wordmark" aria-hidden="true">
+        <span>loomcode</span>
+      </div>
+    </footer>
+
+    <!-- ---------- Floating badge ---------- -->
+    <a
+      class="made-by"
+      href="https://github.com/toshalkumbhar8979-design"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Website created by Toshal — visit GitHub profile"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+      </svg>
+      <span>By Toshal</span>
+    </a>
+
+    <script src="/js/main.js"></script>
+  </body>
+</html>

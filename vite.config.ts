@@ -3,17 +3,13 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 /**
- * The site is three flat HTML files (index.html · docs.html · beta.html).
+ * The site is three flat HTML files (index.html · docs.html · changelog.html).
  * Production exposes them on pretty URLs through public/_redirects plus the
  * dist/<page>/index.html copies written by scripts/postbuild.mjs:
  *
- *   /launch                  -> index.html
- *   /docs · /docs/ · /docs/x -> docs.html
- *   /beta · /beta/           -> beta.html
- *
- * Vite's own SPA fallback answers any unmatched path with index.html, so /beta/
- * used to render the home page in dev and preview. Mirror the production
- * routing on both servers instead, so every URL form lands on the right page.
+ *   /launch                       -> index.html
+ *   /docs · /docs/ · /docs/x      -> docs.html
+ *   /changelog · /changelog/      -> changelog.html
  */
 function staticPageRoutes(): Plugin {
   const rewrite = (url?: string) => {
@@ -32,8 +28,12 @@ function staticPageRoutes(): Plugin {
     ) {
       return `/docs.html${search}`;
     }
-    if (path === "/beta" || path === "/beta/" || path === "/beta/index.html") {
-      return `/beta.html${search}`;
+    if (
+      path === "/changelog" ||
+      path === "/changelog/" ||
+      path === "/changelog/index.html"
+    ) {
+      return `/changelog.html${search}`;
     }
     return url;
   };
@@ -63,7 +63,7 @@ export default defineConfig({
       input: {
         main: "index.html",
         docs: "docs.html",
-        beta: "beta.html",
+        changelog: "changelog.html",
       },
     },
   },

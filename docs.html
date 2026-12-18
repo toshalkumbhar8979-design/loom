@@ -2,18 +2,18 @@
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
       content="Loom documentation — install, modes, tools, memory, agents, MCP, LSP, ACP, and more."
     />
     <title>Docs — Loom, AI coding agent for the terminal</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <meta name="theme-color" content="#0B0A09" id="themeColor" />
+    <meta name="theme-color" content="#050608" id="themeColor" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/css/style.css" />
@@ -23,14 +23,15 @@
       document.documentElement.className += " js";
       var loomMeta = document.getElementById("themeColor");
       if (loomMeta) {
-        loomMeta.setAttribute("content", loomTheme === "dark" ? "#0B0A09" : "#F6F4F0");
+        loomMeta.setAttribute("content", loomTheme === "dark" ? "#050608" : "#f8fafc");
       }
     </script>
   </head>
   <body id="top">
+    <div class="scroll-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main">Skip to content</a>
-    <!-- ---------- Nav ---------- -->
-    <nav class="nav">
+    <!-- ---------- Floating Glass Nav ---------- -->
+    <nav class="nav" aria-label="Primary navigation">
       <div class="nav-inner">
         <a href="/#top" class="logo logo-ascii" aria-label="Loom Code — home">
           <span class="loomcode-logo">loomcode</span>
@@ -40,8 +41,8 @@
           <li><a href="/#loop">How it works</a></li>
           <li><a href="/#modes">Modes</a></li>
           <li><a href="/#tools">Tools</a></li>
-          <li><a href="/docs/" class="active">Docs</a></li>
-          <li><a href="/beta/">Beta</a></li>
+          <li><a href="/docs/" class="active" aria-current="page">Docs</a></li>
+          <li><a href="/changelog/">Changelog <span class="nav-badge">git</span></a></li>
         </ul>
 
         <div class="nav-actions">
@@ -59,14 +60,25 @@
             </svg>
             <span>GitHub</span>
           </a>
-          <button class="theme-toggle" id="themeToggle" aria-label="Toggle light / dark theme">
-            <span class="icon-moon" aria-hidden="true">☾</span>
-            <span class="icon-sun" aria-hidden="true">☀</span>
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="Toggle light or dark theme"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
           </button>
           <button
             class="nav-toggle"
             id="navToggle"
-            aria-label="Toggle menu"
+            type="button"
+            aria-label="Toggle navigation menu"
             aria-expanded="false"
             aria-controls="navLinks"
           >
@@ -75,11 +87,25 @@
         </div>
       </div>
     </nav>
+    <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
 
     <main id="main">
       <div class="docs-layout">
         <!-- ---------- Sidebar ---------- -->
-        <aside class="docs-sidebar">
+        <aside class="docs-sidebar" aria-label="Documentation navigation">
+          <div class="docs-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="search"
+              id="docsSearch"
+              class="docs-search"
+              placeholder="Filter docs…"
+              aria-label="Filter documentation sections"
+            />
+          </div>
           <h4>Getting started</h4>
           <ul class="docs-nav">
             <li><a href="#install" data-section="install">Install</a></li>
@@ -147,10 +173,10 @@
                   </div>
                   <img
                     src="/first-run.png"
-                    alt="The Loom Code welcome screen with model connection status and the input prompt"
+                    alt="The Loom Code welcome screen inside the terminal with the blue ASCII emblem, Ask anything prompt, Act mode, and auto-approve enabled"
                     loading="lazy"
-                    width="2335"
-                    height="1351"
+                    width="1024"
+                    height="722"
                   />
                 </div>
               </div>
@@ -774,8 +800,9 @@ LOOM_SERVER_PASSWORD=secret loom web</code></pre>
         <ul class="footer-links">
           <li><a href="/#loop">Loop</a></li>
           <li><a href="/#modes">Modes</a></li>
+          <li><a href="/#tools">Tools</a></li>
           <li><a href="/docs/">Docs</a></li>
-          <li><a href="/beta/">Beta</a></li>
+          <li><a href="/changelog/">Changelog</a></li>
           <li>
             <a
               href="https://github.com/toshalkumbhar8979-design/loomcode"
@@ -799,9 +826,12 @@ LOOM_SERVER_PASSWORD=secret loom web</code></pre>
             </svg>
             <span>Star</span>
           </a>
-          <span class="footer-license">MIT license</span>
-          <span class="footer-copy">© 2026 loomcode</span>
+          <span>MIT license</span>
+          <span>© 2026 loomcode</span>
         </div>
+      </div>
+      <div class="footer-wordmark" aria-hidden="true">
+        <span>loomcode</span>
       </div>
     </footer>
 
