@@ -108,11 +108,7 @@
 
           <div class="cl-stats hero-anim" style="--d: 120ms">
             <div class="cl-stat">
-              <strong class="accent" id="clStatCommits">—</strong>
-              <span>Git commits</span>
-            </div>
-            <div class="cl-stat">
-              <strong id="clStatVersion">v1.2.44</strong>
+              <strong class="accent" id="clStatVersion">v1.8.7</strong>
               <span>Latest release</span>
             </div>
             <div class="cl-stat">
@@ -120,8 +116,12 @@
               <span>Releases logged</span>
             </div>
             <div class="cl-stat">
+              <strong id="clStatCommits">—</strong>
+              <span>Site commits</span>
+            </div>
+            <div class="cl-stat">
               <strong id="clStatUpdated">—</strong>
-              <span>Last commit</span>
+              <span>Last updated</span>
             </div>
           </div>
         </div>
@@ -136,22 +136,22 @@
               type="button"
               role="tab"
               aria-selected="true"
-              aria-controls="clPanelGit"
-              data-cl-tab="git"
+              aria-controls="clPanelReleases"
+              data-cl-tab="releases"
             >
-              <span>Git Log</span>
-              <span class="cl-tab-count" id="clCountGit"></span>
+              <span>Releases</span>
+              <span class="cl-tab-count" id="clCountReleases"></span>
             </button>
             <button
               class="cl-tab"
               type="button"
               role="tab"
               aria-selected="false"
-              aria-controls="clPanelReleases"
-              data-cl-tab="releases"
+              aria-controls="clPanelGit"
+              data-cl-tab="git"
             >
-              <span>Releases</span>
-              <span class="cl-tab-count" id="clCountReleases"></span>
+              <span>Git Log</span>
+              <span class="cl-tab-count" id="clCountGit"></span>
             </button>
           </div>
 
@@ -182,16 +182,22 @@
       <!-- ---------- Body ---------- -->
       <section class="cl-body" aria-live="polite">
         <div class="cl-meta-bar">
-          <span class="cl-branch-pill">
+          <a
+            class="cl-branch-pill cl-source-link"
+            id="clSourceLink"
+            href="https://github.com/toshalkumbhar8979-design/loomcode/blob/main/CHANGELOG.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="6" y1="3" x2="6" y2="15" />
               <circle cx="18" cy="6" r="3" />
               <circle cx="6" cy="18" r="3" />
               <path d="M18 9a9 9 0 0 1-9 9" />
             </svg>
-            <span id="clBranch">main</span>
-          </span>
-          <span id="clResultMeta">Loading git changelog…</span>
+            <span id="clBranch">loomcode/CHANGELOG.md</span>
+          </a>
+          <span id="clResultMeta">Loading changelog…</span>
         </div>
 
         <div class="cl-loading" id="clLoading">
@@ -200,12 +206,12 @@
           <div class="skeleton"></div>
         </div>
 
-        <div class="cl-panel active" id="clPanelGit" role="tabpanel">
-          <div class="cl-timeline" id="clTimeline"></div>
+        <div class="cl-panel active" id="clPanelReleases" role="tabpanel">
+          <div class="cl-releases" id="clReleases"></div>
         </div>
 
-        <div class="cl-panel" id="clPanelReleases" role="tabpanel">
-          <div class="cl-releases" id="clReleases"></div>
+        <div class="cl-panel" id="clPanelGit" role="tabpanel">
+          <div class="cl-timeline" id="clTimeline"></div>
         </div>
 
         <div class="cl-empty" id="clEmpty" hidden>

@@ -1,17 +1,35 @@
 {
-  "generatedAt": "2026-12-18T21:32:24.857Z",
+  "generatedAt": "2026-12-18T21:38:30.413Z",
   "repoUrl": "https://github.com/toshalkumbhar8979-design/loom",
   "branch": "main",
+  "changelogSourceUrl": "https://github.com/toshalkumbhar8979-design/loomcode/blob/main/CHANGELOG.md",
+  "changelogRawUrl": "https://raw.githubusercontent.com/toshalkumbhar8979-design/loomcode/main/CHANGELOG.md",
+  "changelogFetchedFrom": "remote",
   "stats": {
-    "totalCommits": 17,
-    "totalReleases": 9,
-    "latestVersion": "1.2.44",
-    "latestCommitDate": "2026-09-28",
-    "totalFiles": 16002,
-    "totalInsertions": 1707115,
-    "totalDeletions": 1697376
+    "totalCommits": 18,
+    "totalReleases": 22,
+    "latestVersion": "1.8.7",
+    "latestReleaseDate": "2026-12-14",
+    "latestCommitDate": "2026-12-19",
+    "totalFiles": 16018,
+    "totalInsertions": 1711457,
+    "totalDeletions": 1700274
   },
   "commits": [
+    {
+      "hash": "f4b22be584cf5d0f84a0e49b0921daba5d51ed70",
+      "shortHash": "f4b22be",
+      "date": "2026-12-19",
+      "isoDate": "2026-12-19T03:03:35+05:30",
+      "author": "Toshal Kumbhar",
+      "subject": "Redesign website in sleek obsidian theme, replace beta with git changelog page",
+      "body": "",
+      "type": "docs",
+      "url": "https://github.com/toshalkumbhar8979-design/loom/commit/f4b22be584cf5d0f84a0e49b0921daba5d51ed70",
+      "filesChanged": 16,
+      "insertions": 4342,
+      "deletions": 2898
+    },
     {
       "hash": "94d6d362de86de0477425f3f4e61b727461dbe19",
       "shortHash": "94d6d36",
@@ -253,51 +271,747 @@
   ],
   "releases": [
     {
-      "version": "1.2.44",
-      "title": "live OCR: screen reading without screenshots or vision models",
+      "version": "1.8.7",
+      "date": "2026-12-14",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "Custom providers honor canonical IDs and immutable built-ins",
+              "text": "`/baseurl`, `/key`, `/models`, and `/doctor` resolve mixed-case IDs through the normalized `customProviders` definition, and a custom entry can no longer shadow a built-in provider. Re-merging custom providers preserves the active provider object instead of replacing it."
+            },
+            {
+              "title": "Skill approvals are bound to the canonical skill",
+              "text": "Permission prompts resolve aliases to one skill ID, re-resolve that ID after the `preToolUse` hook, and reject the call if the skill file changed while approval was pending. Model-invoked skills respect `disable-model-invocation`, symlinked skill files are ignored, and frontmatter values may follow a tab after `:`."
+            },
+            {
+              "title": "Large `read` windows respect UTF-8 boundaries and late offsets",
+              "text": "The 4 MB window tracks bytes while scanning, discards skipped lines without buffering them, backs off partial UTF-8 sequences, and reads `offset` requests beyond the old 4 MB prefix cap. Selected lines truncate without splitting emoji."
+            },
+            {
+              "title": "Session saves recover after repository changes",
+              "text": "Project-root detection invalidates its cache when the working directory becomes a repository, and `/fork` waits for an in-flight save, rechecks for a running turn, and queues a save retry if forking fails."
+            }
+          ]
+        },
+        {
+          "heading": "Tests",
+          "items": [
+            {
+              "title": "",
+              "text": "54 interactive TUI tests, 434 unit tests (2 skipped) across 38 files, and the full 9-scenario offline harness pass, including UTF-8 read-window and canonical skill-approval coverage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.8.6",
+      "date": "2026-12-08",
+      "title": "",
       "sections": [
         {
           "heading": "Added",
           "items": [
             {
-              "title": "LIVE screen OCR (`src/computer/screen-ocr.js`)",
-              "text": "One fast local pass captures the desktop and reads it with the native Windows OCR engine (`Windows.Media.Ocr` via a single PowerShell pass, ~0.5s) — returning every text line with its pixel bounding box as a SCREEN MAP (`[x, y] text`). **No image is ever encoded for, saved for, or sent to any model** — the model receives text only. Fallback for Linux / missing OCR languages: tesseract.js word boxes (WASM, Apache-2.0, free/offline). The map refreshes the click coordinate space, so `[x,y]` points feed directly into `computer_click`/`computer_scroll`."
+              "title": "`/attach <path>`",
+              "text": "adds a file or image token from an explicit path, so attachments work outside clipboard paste and Windows Explorer."
             },
             {
-              "title": "`computer_screen_text` tool",
-              "text": "instant live OCR for the agent's LOOK step (text + click points, no image); the identical-frame watchdog now covers it, and the computer-mode system prompt prefers it over `computer_screenshot` for reading tasks. Accepts `window:\"<title or process>\"` to read ONE app window."
+              "title": "`/fork`",
+              "text": "now branches the active TUI session, saves the original, and continues in the fork without restarting."
             },
             {
-              "title": "Green OCR indicator dot",
-              "text": "Every live OCR pass pulses a small click-through green dot at the TOP-RIGHT corner of the region being read — the whole screen, or the specific window — so the user always knows when and where their screen is being read (same long-lived WPF overlay pattern as the click ripple; torn down with the run's cleanup). Fixed a WPF bug where the overlay window's `Opacity = 0` made the dot (and the click ripple) invisible."
+              "title": "`/doctor`",
+              "text": "reports the version, runtime, platform, config, provider credential, project memory, skills, attachment count, and active session."
             },
             {
-              "title": "Fast OCR after every step",
-              "text": "A persistent warm OCR worker (one long-lived PowerShell process instead of a fresh 2-4s spawn per read) drops each read to **~0.4s** (~10x faster). Every `computer_click` / `computer_type` / `computer_key` / `computer_scroll` result now ends with an **AUTO-VERIFY OCR snapshot** — what text sits under the cursor now + the top screen lines — so the agent gets LOOK + ACT + VERIFY in a single step, with precise `[x, y]` coordinates refreshed after every action. The worker is pre-warmed at `loom computer` startup and torn down on exit."
+              "title": "Keyless TinyFish web search",
+              "text": "`websearch` now uses TinyFish's free keyless MCP endpoint before SearXNG, DuckDuckGo, and Wikipedia, and supports `TINYFISH_API_KEY` for keyed MCP sessions."
             },
             {
-              "title": "Rate-limit-proof computer mode",
-              "text": "Requests cut from ~14,800 to ~6,600 tokens (lean computer-mode system prompt without LOOM.md/skills, 40-line pre-read cap, 1,500-token completion cap, screen-block history pruning — old OCR maps and auto-verify digests are dropped from every request, so the prompt no longer grows with each step). 429/413 rate-limit errors now back off 15-60s and retry automatically instead of failing the task — fits Groq free tier (8,000 tokens/minute)."
+              "title": "OpenCode-style model-driven skills",
+              "text": "The prompt now lists enabled skill IDs, names, and descriptions, and the new read-only `skill` tool loads one exact skill on demand: Markdown body without frontmatter, base directory, and up to ten supporting file paths. Discovery walks nested skill packs and root-level `.md` skills, parses quoted/block frontmatter, and honors `disable-model-invocation`. `/skills` now links to `https://skills.sh`."
             },
             {
-              "title": "True background operation (focus-and-restore)",
-              "text": "New `computer_background {on:true}` tool: the agent enables it when the user is watching/using the machine. Input actions then borrow focus for a split second and the user's own foreground window (their video, their work) is **automatically restored** the moment each action lands — the screen is never hijacked. Focus is captured on every `computer_window_focus` and restored after click/type/key/scroll, at task end, and on exit. Auto-verify and pre-reads of the task app are read via background window OCR, so the user's foreground screen (Netflix, etc.) is never scanned or clicked. System prompt now mandates: tasks naming an app are executed inside that app via window-scoped reads, and every task ends with a one-line summary."
+              "title": "Custom OpenAI-compatible providers",
+              "text": "`/connect` now offers `+ OpenAI-compatible...` and walks name → base URL → model ID, including local servers such as Ollama, LM Studio, vLLM, and Atomic Chat. Entries are saved under `customProviders`, registered immediately, and keyless by default (optional `/key` or `<ID>_API_KEY`). Bare origins gain `/v1`, model IDs are sent verbatim, `/models` can add more IDs, and `/baseurl`, `/providers`, and `/doctor` understand custom entries. A custom entry can override a same-ID models.dev provider but never a built-in, and custom endpoints stay out of automatic budget routing."
+            }
+          ]
+        },
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "Unrelated skills no longer auto-load",
+              "text": "Removed the substring/keyword alias matcher and its per-turn instruction injection; skills are selected by the model from context instead of firing on one shared word."
             },
             {
-              "title": "Local models are auto-detected",
-              "text": "The LOCAL provider no longer uses a hardcoded model list — it queries the local server (Ollama `/api/tags`) and `/models` only offers models that are actually installed (15s cache, offline fallback list kept for when the server is down). Fixes the \"model does not exist on this provider\" 404s for locally-pulled models."
+              "title": "Skill toggles and installs apply immediately",
+              "text": "`/skills` now rebuilds the system prompt after an install, removal, or on/off toggle, so the model sees the updated skill list without a mode switch."
             },
             {
-              "title": "Task pre-read (\"complete from here\")",
-              "text": "Every `loom computer` task (and every \"Need you\" answer) now starts with a live OCR pre-read of the current screen. Continuations after a stop (watchdog, take-over, panic→resume) tell the agent exactly where things stand so it CONTINUES from where it left off instead of bashing at a stale mental model or restarting blind."
+              "title": "The composer caret is a solid block again",
+              "text": "A bad encoding replacement in the splash and active prompt had shipped `\\uFFFD-^` as the cursor; both paths now use the shared `GLYPH.caret`. A replacement glyph in the primary-agent delegation error was cleaned up too."
             },
             {
-              "title": "No-image screenshot mode",
-              "text": "For non-vision models — or when `config.ocr = 'always'` — `computer_screenshot` swaps the image for the live OCR map and omits the image field entirely: pixels never leave the machine, for any model."
+              "title": "`/doctor` honors `LOOM_CONFIG_DIR`",
+              "text": "when reporting the active config file."
+            }
+          ]
+        },
+        {
+          "heading": "Performance",
+          "items": [
+            {
+              "title": "Large `read` calls stream a bounded window",
+              "text": "`offset`/`limit` no longer load a whole multi-megabyte file before slicing; reads stop at the requested line window (or 2000 lines / 4 MB) and decode UTF-8 incrementally."
             },
             {
-              "title": "Free, local OCR for tool-result images (`src/core/ocr.js`)",
-              "text": "Tool images that still travel (vision models, `ocr: 'auto'`) can be decoded on the user's machine with Tesseract (`tesseract.js`, WASM — Apache-2.0, no native builds, no cloud service, no API key, zero cost). The trained English model is downloaded once from the free tessdata CDN and cached under `~/.loom/ocr/`; later runs are fully offline. New `ocr` config key (`~/.loom/config.json`): `'auto'` (default — OCR text for non-vision models, real image for vision models), `'always'` (OCR + never ship the image to any model — privacy and token savings), `'off'` (legacy behavior). OCR failures degrade silently to the existing text summary."
+              "title": "Bash output keeps a bounded head+tail buffer",
+              "text": "The result no longer accumulates up to 20 MB before the 100 KB tool cap; the real tail survives instead of a cut-off prefix."
+            },
+            {
+              "title": "Streaming updates patch the assistant row once per flush",
+              "text": "instead of rebuilding the message array up to four times, and message patching copies only the changed slot."
+            },
+            {
+              "title": "Streaming Markdown reuses parsed rows",
+              "text": "Complete block and code rows keep object identity across token flushes, so the renderer keeps existing terminal rows and only rebuilds the growing tail."
+            },
+            {
+              "title": "Bash diff capture is asynchronous and keyed by tool call",
+              "text": "Git snapshots no longer block the event loop, parallel calls keep separate baselines, and denied/error calls discard their baseline without running `git diff`."
+            },
+            {
+              "title": "Attachment token scans are cached",
+              "text": ", repeated session-store saves reuse the cached git project root, and binary detection no longer copies the whole buffer."
+            },
+            {
+              "title": "Markdown and token caches are byte-bounded",
+              "text": ", so long streaming code blocks and large pasted drafts no longer pin every intermediate copy in memory."
+            }
+          ]
+        },
+        {
+          "heading": "Tests",
+          "items": [
+            {
+              "title": "",
+              "text": "54 interactive TUI tests, 424 unit tests (2 skipped) across 38 files, and the full 9-scenario offline harness pass, including model-loaded skills and custom-provider setup coverage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.8.5",
+      "date": "2026-12-06",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Added",
+          "items": [
+            {
+              "title": "Inline clipboard attachments",
+              "text": "Images paste as `[ image N ]` tokens and files as `[ file N: name ]`; both are highlighted, move atomically, and remove their attachment when deleted. `Ctrl+V` also works while the permission prompt is open, with `Alt+V` as a terminal-safe fallback."
+            },
+            {
+              "title": "Live update installation",
+              "text": "The update panel streams npm output with a spinner, then offers `Restart loomcode now` to load the new version."
+            }
+          ]
+        },
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "Automatic update detection is more reliable",
+              "text": "Registry probes bypass HTTP caches, forced TUI checks retry a transient network failure once, and a GitHub tag fallback catches releases that have not reached npm yet."
+            }
+          ]
+        },
+        {
+          "heading": "Tests",
+          "items": [
+            {
+              "title": "",
+              "text": "49 interactive TUI tests, 405 unit tests (2 skipped) across 37 files, and the full 8-scenario offline harness pass."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.8.4",
+      "date": "2026-12-02",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Added",
+          "items": [
+            {
+              "title": "Built-in security audit - `/security [target]`",
+              "text": "Runs a dedicated `security` subagent on the whole repository by default, or on a path, diff/commit, manifest, or URL. The auditor maps trust boundaries, traces untrusted input to dangerous sinks, runs dependency/scanner checks, and reports CONFIRMED vs UNCONFIRMED findings with file:line evidence, impact, and a concrete fix."
+            }
+          ]
+        },
+        {
+          "heading": "Security",
+          "items": [
+            {
+              "title": "Browser tool SSRF guard",
+              "text": "Navigation and every in-page HTTP(S) request are now checked against private, loopback, link-local, and metadata ranges before Chromium can reach them. The same shared guard now backs `webfetch`."
+            },
+            {
+              "title": "Symlink-aware permission checks",
+              "text": "`read`/`edit`/`write`/`glob`/`grep` paths are canonicalized with `realpath` before matching deny rules and sandbox/external-directory boundaries, closing prefix-only escapes."
+            },
+            {
+              "title": "Editor launch no longer builds a shell string",
+              "text": "`LOOM.md` is opened with direct argv spawning, removing command-injection risk from the editor path."
+            },
+            {
+              "title": "Dependency audit is clean",
+              "text": "Updated `glob`, `seroval`, `seroval-plugins`, and overrode `ws` so `npm audit --omit=dev` reports zero vulnerabilities."
+            }
+          ]
+        },
+        {
+          "heading": "Changed",
+          "items": [
+            {
+              "title": "MCP tool discovery no longer adds a 2-second wait to every turn",
+              "text": "Resolved MCP tool schemas are cached; only the first turn waits briefly for a slow server, and later turns use cached definitions or the base toolset."
+            },
+            {
+              "title": "`--version` exits before loading the CLI/TUI",
+              "text": "Node and Bun entry points now answer version checks without starting the app or update machinery."
+            }
+          ]
+        },
+        {
+          "heading": "Tests",
+          "items": [
+            {
+              "title": "",
+              "text": "46 interactive TUI tests, 389 unit tests (2 skipped) across 35 files, and the full 8-scenario offline harness pass."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.8.3",
+      "date": "2026-12-01",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "The update prompt now shows the real upgrade run and can restart Loom",
+              "text": "`npm install -g` output streams live in the panel, successful installs offer `Restart loom now`, and failed installs show the error tail with a retry option instead of leaving the old process running silently."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.8.2",
+      "date": "2026-12-01",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Added",
+          "items": [
+            {
+              "title": "Manual `/update` command",
+              "text": "Re-check npm on demand and open the same upgrade prompt, even when automatic update checks are disabled."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.8.1",
+      "date": "2026-12-01",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Added",
+          "items": [
+            {
+              "title": "Splash version badge",
+              "text": "The splash screen shows `loomcode <version>` in the top-right corner, read directly from `package.json`."
+            },
+            {
+              "title": "In-TUI update prompt",
+              "text": "The TUI quietly checks npm on launch, then shows a dismissible popup with the current and latest versions, an in-place `npm install -g loom-agent@latest` upgrade, and a continue option. The check and upgrade run in the background; offline or up-to-date launches stay silent."
+            }
+          ]
+        },
+        {
+          "heading": "Changed",
+          "items": [
+            {
+              "title": "Update checks no longer gate startup",
+              "text": "The TUI renders first and probes npm asynchronously; only non-TUI entry points keep the throttled stderr hint."
+            }
+          ]
+        },
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "Version metadata now comes from `package.json` everywhere",
+              "text": "The Codex User-Agent and MCP client handshake no longer carry stale hardcoded versions."
+            },
+            {
+              "title": "LSP shutdown no longer emits EPIPE",
+              "text": "Stdin errors are ignored when a language server exits mid-write, so closing a session cannot crash the host."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.8.0",
+      "date": "2026-12-01",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Added",
+          "items": [
+            {
+              "title": "OpenCode-style `loom auth login` flow",
+              "text": "The CLI now uses Clack prompts with an `Add credential` intro, hinted provider and login-method pickers, an `Other` provider entry, browser/device authorization progress spinners, and a clean post-login summary. `-p/--provider` and `-m/--method` skip the pickers."
+            },
+            {
+              "title": "One-time Google browser sign-in setup",
+              "text": "Selecting Google's account method asks for a Desktop-app OAuth client, stores the client ID and secret in the encrypted vault, and opens Google's consent page. Environment variables and the API-key method still work."
+            },
+            {
+              "title": "Built-in `/review` command",
+              "text": "Runs the `reviewer` subagent on uncommitted changes by default, or on a commit hash, branch, or PR URL/number. The review prompt mirrors OpenCode's: read the full changed files for context, only flag confident bugs, and return severity-ranked findings with `file:line` and a concrete fix."
+            },
+            {
+              "title": "Ripgrep-backed `grep`/`glob`",
+              "text": "Both tools now use `rg` when it is on PATH (falling back to the JS implementation), so `grep` searches the whole scope instead of stopping after 50 files. Existing `node_modules`/`.git` exclusions, result caps, sandbox checks, and abort handling are preserved; `LOOM_RG_PATH` overrides the binary."
+            },
+            {
+              "title": "Repository map tool",
+              "text": "`repo_map` walks source files (skipping dependencies and build output), extracts top-level symbols with lightweight per-language regexes, caches by mtime/size, and ranks files by an optional query so the agent can find the right files before reading them."
+            },
+            {
+              "title": "Adaptive tool schema loading",
+              "text": "When the full tool schema exceeds 16k characters, optional built-ins (`browser`, `sandbox`, `lsp`, `ask`, `tasks`, `mcp`) and MCP server tools move behind `tool_search`; matching tools load into the next turn. `toolSchemaMode` (`auto`/`search`/`all`) controls it."
+            },
+            {
+              "title": "Background structured compaction",
+              "text": "A summary warms in the background at 60% context and is applied at the next safe boundary, with canonical sections for goal, state, files, decisions, commands/tests, errors, and next steps. `compactBackgroundThreshold` controls the trigger (`0`/`false` disables it)."
+            },
+            {
+              "title": "Offline harness evaluation suite",
+              "text": "`bun run eval:harness` runs scripted model turns through the real tool loop in throwaway workspaces, covering read/edit, `repo_map`, adaptive `tool_search`, drive-to-completion, plan-mode guards, permission denies, tool-result dedupe, and background compaction."
+            },
+            {
+              "title": "Worktree-isolated parallel coders",
+              "text": "`task` and `spawn_agents` accept `worktree: true`; each delegation runs on its own `loom/wt-*` branch under `.loom/worktrees`, and results include changed files plus a binary-safe patch saved under `.loom/patches` for review and `git apply --3way`."
+            },
+            {
+              "title": "Tool-result cache and unchanged-file dedupe",
+              "text": "`read`/`grep`/`glob` results are cached briefly, and identical results are replaced with an `[unchanged: ...]` marker when the earlier result is still in context. `write`/`edit`/`bash`/`task`/MCP mutations invalidate search caches; reads are keyed by path, mtime, size, and range."
+            },
+            {
+              "title": "Verify-after-edit LSP loop",
+              "text": "When `lsp` is enabled, `write`/`edit` push a `didChange` update and append a compact diagnostics note (errors/warnings or `[lsp <id>: clean]`) to the same tool result, so the model can fix type/lint errors immediately. Diagnostics are version-aware, so stale publishes from before the edit are ignored."
+            }
+          ]
+        },
+        {
+          "heading": "Changed",
+          "items": [
+            {
+              "title": "Successful sign-in now activates the provider and a usable model",
+              "text": "The vault credential is saved, the active provider/model is written to config, and the CLI prints how to start using it immediately."
+            }
+          ]
+        },
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "Piped API keys are masked",
+              "text": "Non-interactive `loom auth login` input no longer echoes the key to the terminal or CI logs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.7.6",
+      "date": "2026-11-24",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "`loom auth login` from the npm launcher now opens the sign-in list",
+              "text": "The Bun entry point only routed `acp`/`graph` to the CLI, so `loom auth ...` fell through to the fullscreen TUI and never showed the provider list. `auth` and `add` now run through the CLI; the provider/method pickers also accept 1-9 and fall back to a numbered list when raw-terminal keys are unavailable."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.7.5",
+      "date": "2026-11-24",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Changed",
+          "items": [
+            {
+              "title": "",
+              "text": "Version bump for the npm release."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.7.4",
+      "date": "2026-11-24",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Added",
+          "items": [
+            {
+              "title": "`loom auth` encrypted credential vault",
+              "text": "API keys and provider OAuth sessions (OpenRouter, Anthropic, ChatGPT/Codex, Google, GitHub Copilot) are stored in `~/.loom/auth.json` with AES-256-GCM, an OS-protected key file (DPAPI on Windows) or `LOOM_AUTH_KEY`/scrypt, redacted `loom auth list`, and automatic token refresh. `/connect` and the TUI key editor now save to the vault instead of plaintext config."
+            },
+            {
+              "title": "Keyless web search fallback chain",
+              "text": "`websearch` tries Brave/Tavily when configured, then SearXNG (`SEARXNG_URL`/`SEARXNG_INSTANCES` or public instances), DuckDuckGo, and Wikipedia."
+            },
+            {
+              "title": "Markdown tables in the TUI",
+              "text": "Pipe tables with GFM alignment render as boxed, width-fitted tables with bold headers, inline styles, and truncated cells instead of raw `|` rows."
+            }
+          ]
+        },
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "Task-time TUI freezes",
+              "text": "Vault reads no longer spawn PowerShell/DPAPI (and re-run scrypt) on every provider check; the decrypted vault/key are cached per process and invalidated by file/env changes. `/connect` audits also stop re-running `icacls` for paths already secured."
+            },
+            {
+              "title": "Restore-point writes no longer block the UI",
+              "text": "The TUI uses an async snapshot with smaller caps, skips OS/user-data trees, and writes compact JSON; home-directory snapshots no longer produce multi-MB freezes."
+            },
+            {
+              "title": "Long-session saves no longer re-read `messages.jsonl`",
+              "text": "Saving reads only session metadata, so session persistence stays O(metadata), not O(transcript)."
+            },
+            {
+              "title": "Live session saves no longer block the TUI",
+              "text": "Turn-end saves are debounced, run off the UI thread, and append only new JSONL messages; undo/redo, compaction, and quit still perform a full rewrite through the same atomic path. Quit waits for in-flight writes before exiting."
+            },
+            {
+              "title": "`loom auth login` opens immediately",
+              "text": "It no longer waits on the models.dev catalog before showing the provider menu; registry-only providers get a short, after-sign-in fetch to pick a default model."
+            },
+            {
+              "title": "Bash diff capture skips read-only commands",
+              "text": "and diffs are capped at 512KB, avoiding multi-second `git diff`/file reads during inspection commands."
+            }
+          ]
+        },
+        {
+          "heading": "Changed",
+          "items": [
+            {
+              "title": "Sessions now resume like opencode",
+              "text": "Sessions are stored in the global `~/.loom/sessions` store with their project directory and a title derived from the first user message. `/sessions` and `loom -c` are scoped to the current git project, are newest-first, and hide empty sessions; `loom -s <id>` still works from any directory. `/resume` and `/continue` resume the latest project session, and a fresh TUI open no longer creates an empty session that can never be resumed."
+            },
+            {
+              "title": "Compaction is a clickable dropdown",
+              "text": "Manual and automatic compaction rows now show the method, removed-message count, and remaining tokens; click the row to expand the generated summary and click again to collapse it, matching the `Thinking` row behavior."
+            },
+            {
+              "title": "New 3D SDF splash bot art",
+              "text": "The splash now uses the supplied 30x13 pre-baked 3D SDF frames: all ten are kept verbatim (center, eight gaze directions, and blink). The bot looks toward the pointer or composer caret and blinks on its own, instead of the previous Cline head / downsampled ASCII path."
+            },
+            {
+              "title": "Thinking is a real dropdown",
+              "text": "Every assistant turn now keeps its `Thinking` row visible; click the row to expand the model's reasoning and click again to collapse it. Live reasoning streams open by default when thinking display is on, and a manual click still collapses/expands it."
+            },
+            {
+              "title": "Write/edit blocks show a preparing state and an inline side-by-side diff",
+              "text": "While a write/edit runs the tool row says `Preparing write...` / `Preparing edit...`; when it finishes the same block shows the changed file with old and new columns, replacing the single-column `+`/`-` list. Diff cells now use the same syntax colors as fenced code blocks, with subtle added/removed row backgrounds in every theme."
+            }
+          ]
+        },
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "A new session starts at 0 used context",
+              "text": "The status-bar gauge counted the fixed system/tool prompt, so every fresh session (including a brand-new install) looked pre-filled before the first message. `contextEstimate()` now reports 0 used until the first user/assistant turn while `/context` still shows the fixed prompt separately; `/clear` and resume refresh it too."
+            },
+            {
+              "title": "",
+              "text": "**PowerShell commands now translate pipelines, `;`, multiple paths, and redirections.** The Windows adapter only rewrote the first Unix command and broke on `ls -la | head`, `mkdir -p a b`, `cd dir; ls`, `grep -rn`, `find src -type f`, `2>/dev/null`, and `export`. It now splits command sequences outside quotes, translates each pipeline stage, uses PowerShell array arguments for multiple paths, maps `/dev/null` to `$null`, and handles `head`/`tail` in pipelines."
+            },
+            {
+              "title": "The context gauge now shows live context, not lifetime spend",
+              "text": "The status-bar `██████░░░░ (N ctx)` gauge read `session.tokensUsed` (cumulative tokens across the whole session), so long conversations appeared pinned near the window limit and disagreed with `/context`. It now uses `contextEstimate()` — current messages + system prompt + tool schemas — and refreshes immediately after manual or automatic compaction. `/usage` reports session totals and live context on separate lines, and `/context` prints the auto-compact threshold (default 75%; `/compact` or `<leader>c` compacts on demand)."
+            },
+            {
+              "title": "",
+              "text": "**Reasoning-only stops now nudge with the model's own plan and force a tool call.** Reasoning models (Nemotron 3 Ultra and similar) can end a tool turn with thinking text but no final content and no next tool call. Loom dropped that (empty) assistant row, losing the plan, then sent up to three identical \"continue\" nudges — which the model often ignored. The continuation now quotes the tail of the model's reasoning, explicitly tells it to act instead of thinking again, escalates on retries, coalesces repeated retries into one user row, and forces the next model call to choose a tool when tools have already run (or on the second empty stop). The final placeholder names the cause instead of the generic \"ended the turn without any text\"."
+            },
+            {
+              "title": "",
+              "text": "**Saved sessions no longer attach old thoughts/tool parts to the wrong assistant row.** A turn stores several assistant rows (one per model pass) but the TUI renders one row per turn; reverse-order pairing reused a previous turn's `parts` on earlier tool-call rows. Turns now carry a stable `turnId`, and the transcript attaches rendered parts only to the final assistant row of the matching turn."
+            },
+            {
+              "title": "Write/edit diffs now render every changed line",
+              "text": "Multi-line hunks were stored as one diff row, so only the first line survived clipping and context trimming was wrong; hunks are now split per line. Repeated edits to the same file keep the turn's original baseline (cumulative diff), and write/edit patch blocks now have a panel background."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.6.2",
+      "date": "2026-10-18",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "npm package metadata + install notes",
+              "text": "The package `description` shipped with double-encoded mojibake (visible on the npm page) — now plain text. `scripts/postinstall.js` clears stale `.loom-agent-*` npm staging folders from interrupted/locked upgrades (best-effort; the usual cause is a running TUI holding `opentui.dll` on Windows). README gains an \"Install notes\" section documenting the three benign npm install warnings (`EBADENGINE @opentui/core` — the TUI runs on the bundled Bun, not the Node you ran npm with; the deprecated transitive `glob@9.3.5` inside `@opentui/solid`'s babel toolchain — npm ignores a dependency's `overrides`, so Loom's override only applies in this repo; and npm ≥ 11's `allow-scripts` notice — Loom degrades gracefully without install scripts, or run `npm approve-scripts loom-agent esbuild` once)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.6.1",
+      "date": "2026-10-17",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "Hanging models can no longer freeze a turn",
+              "text": "NVIDIA NIM deployments for models the account cannot use (or overloaded endpoints) accept the request and then stream *nothing* — measured: 200 OK after ~83s, zero chunks after. The OpenAI-compatible provider now bounds this at three layers: the SDK client runs with `maxRetries: 0` (its default 2 retries stacked on top of Loom's own backoff, multiplying a dead endpoint's wait up to hours), a first-token watchdog (90s) plus a mid-response idle watchdog (120s) guard the stream, and non-stream chat gets a hard 300s cap. Watchdog/timeout errors are marked `permanent`, so the session loop no longer retries them — it auto-switches to a different recent model once (surfacing the switch via the existing `onModelSwitch` path with reason `timeout`) and otherwise returns a clear, actionable error instead of hanging the UI."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.6.0",
+      "date": "2026-10-17",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Added",
+          "items": [
+            {
+              "title": "Transcript undo / redo (`/undo`, `/redo`, `/undo-files`)",
+              "text": "The conversation-level counterpart to `/restore` (which rewinds the *file tree*): each user turn now pushes a full transcript snapshot — UI messages, session messages, and todos — onto a bounded stack (last 50 turns). `/undo` steps the transcript back one turn and `/redo` steps forward again. When the undone turn also created a restore point, `/undo-files` rolls the *working tree* back to that same point so files match the rewound conversation. The engine (`src/core/transcript-undo.js`) is a pure, unit-tested stack that snapshots-and-clones so later mutation can't corrupt stored state, clears the redo branch on a new action (like any editor), and returns the step *reference* so a restore-point id created in a background `setTimeout` can be stitched onto it without relying on a fragile stack index. Wired into `processSlash` and registered in `SLASH_LIST`; the existing `<leader>u` / `<leader>r` keybinds now resolve to working commands instead of falling through to \"Unknown command\". Undo/redo persist via the normal `saveSession` path, so a rewind survives restart."
+            },
+            {
+              "title": "Startup update check",
+              "text": "`updateCheck()` (previously a no-op stub) now probes the npm registry once every 24 hours with a 4s timeout and, when a strictly newer `loom-agent` is published, prints a single stderr notice (`New version available: 1.5.0 → 1.6.0` + the upgrade command) before the TUI starts. Non-blocking and failure-silent by design: offline, slow, or malformed responses never delay startup, the throttle stamp lives in `~/.loom/update-check.json`, and `LOOM_NO_UPDATE_CHECK=1` disables it entirely. Version comparison is a small tuple compare (no new dependency). Unit-tested (`update.test.js`, registered in `test:unit`)."
+            },
+            {
+              "title": "`/export` — transcript as markdown",
+              "text": "Writes the conversation (roles, message text, tool rows, error flags) to `.loom/exports/<session>.md`, the plain-text counterpart to `/share` (HTML). Bound to the existing `<leader>x` keybind, which previously resolved to a slash command with no handler."
+            }
+          ]
+        },
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "Model catalogs verified against live provider APIs",
+              "text": "Every model ID the picker ships was checked against the authoritative source (OpenAI, NVIDIA, OpenRouter and Groq `/v1/models`; Anthropic's official pricing + deprecation pages; the models.dev cache for registry providers), and every dead ID was removed or repointed: **NVIDIA** (the reported failure): the default active model `nvidia/llama-3.3-nemotron-super-49b-v1.5` did not exist and 404'd on every request — repointed to `nvidia/nemotron-3-super-120b-a12b` (54/54 catalog models live). **OpenAI:** dropped phantom `gpt-5.6`, `gpt-5.3-codex-spark`, `o3-pro`; added live `gpt-5-codex`, `gpt-5.1-codex`, `gpt-5.1-codex-max`, `gpt-5.1-codex-mini`, `gpt-5.2-codex`, `gpt-5.2-pro` (34/34 live). **Anthropic:** dropped models Anthropic retired in 2026 (`claude-sonnet-4-20250514`, `claude-opus-4-20250514`, `claude-3-5-haiku-20241022`); added live `claude-fable-5`, `claude-opus-4-7`, `claude-opus-4-6` (14 models, all prices matched to the official pricing table; Mythos 5/5.1 omitted — verification-program accounts only). **Defaults:** `settings.js` DEFAULTS and the shipped model map no longer name dead IDs (`gpt-5-fast`, `meta/llama-3.1-8b-instruct`, `anthropic/claude-sonnet-4`, `moonshotai/kimi-k3-free` → `gpt-5`, `nemotron-3-super-120b-a12b`, `claude-sonnet-5-5`, `z-ai/glm-5.3-free`); OpenRouter 42/42 and TokenRouter (models.dev's single `z-ai/glm-5.3-free`) verified live. Usage/context tests now pin a deterministic model/window so future default-model changes can't shift their expectations."
+            },
+            {
+              "title": "Speed telemetry now ticks during the thinking phase",
+              "text": "Reasoning deltas count as first-token + generation tokens, so the sidebar latency gauge starts when the model starts *thinking* instead of reading \"waiting…\" through the entire thinking phase (measured on nemotron-3-super: ~7s to the first thinking token, then +16s of thought before any visible text — the response looked hung while the model was working). `last.latencyMs` and `last.tokensPerSec` now reflect true time-to-first-model-output and full generation throughput, including reasoning tokens. Regression test in `session.test.js`."
+            },
+            {
+              "title": "NVIDIA catalog note: `/v1/models` is not account availability",
+              "text": "The endpoint lists NVIDIA's global catalog, but chat POSTs can return `Function '…': Not found for account '…'` when the key's account hasn't enabled that model (probed 2026-10-17: 9/54 curated IDs answered chat on one key — 37 account-gated 404s, ~6 hung to timeout, 2 returned 503). Availability is per-account, so the curated list stays; the caveat is now documented in `nvidia.js`."
+            }
+          ]
+        },
+        {
+          "heading": "Changed",
+          "items": [
+            {
+              "title": "Orchestrator now delegates by default",
+              "text": "The build agent's standing instructions were rewritten to make fan-out the first move on any broad SEARCH / ANALYSIS / OPTIMIZATION request (\"find what causes X\", \"where is Y\", \"how does Z work\", \"optimize W\", \"audit/investigate/locate\"): it splits the scope into independent questions and dispatches them as **parallel `task` calls** (one `explore` subagent per disjoint area of the codebase), then reads a file itself only to resolve a single ambiguous line a subagent's report left open. This closes the gap where the agent defaulted to reading files serially on its own. The plumbing already existed (`task` tool, `runSubagent`, per-run cancellation, token rollup, `Promise.all` execution) — this change makes using it the default rather than an afterthought. Pinned by new assertions in `agents.test.js`."
+            },
+            {
+              "title": "",
+              "text": "**Token optimization — prompt caching, cache-accurate pricing, and leaner context (7 changes across the request path):** **OpenRouter/TokenRouter prompt caching:** the request body now sends top-level `\"cache_control\": true`, so cache-capable models re-read the cached prefix instead of re-paying full input cost each turn. **Cache-aware usage accounting + pricing:** `recordUsage` parses `prompt_tokens_details.cached_tokens` / `cache_read_input_tokens` / `cache_creation_input_tokens` / `cachedContentTokenCount` and prices cached reads at **0.1×** and writes at **1.25×** the input rate instead of the full rate. OpenAI/OpenRouter's cached count is treated as a *subset* of the prompt total; Anthropic's is additive. Adds `cacheReadTokens` / `cacheWriteTokens` session counters. **Cache-stable system prompt:** the per-turn skill block moved out of the system string (injected into the last user message of a wire copy instead), so the system prefix stays byte-identical across turns and Anthropic's cache breakpoint keeps hitting even when the matched skill changes. **Mode-specific system prompts:** chat and plan modes drop the skills index, the todowrite mandate, and the tool-batching/behavior rules they can't act on, cutting thousands of tokens per turn for tool-less modes. **Tool-result aging:** tool results older than the last 12 messages are elided to a 2000/400 head/tail slice before they reach the provider (kept verbatim in memory for the TUI), so a huge `read`/`grep` output stops costing full input price every later call. **Slimmer tool schemas:** `mcp`, `task`, and `sandbox` descriptions trimmed (package catalogs and per-agent rosters removed) — these ship in every request's tool list. **Accurate `estimateTokens` / `/context`:** the estimate now includes the per-turn agent/primary/sandbox/skill blocks and tool schemas, and the `/context` command gained a `Schemas+turn` line so its total matches the live window estimate."
+            }
+          ]
+        },
+        {
+          "heading": "Security",
+          "items": [
+            {
+              "title": "",
+              "text": "**All dependency advisories cleared — `npm audit` reports 0 vulnerabilities** (was 7: 4 critical, 1 high, 2 low): `@opentui/solid` / `@opentui/core` (+ all platform binaries) 0.5.3 → **0.5.17** — fixes the `@babel/core` arbitrary-file-read advisory and the `solid-js`/`seroval` critical chain. `seroval` + `seroval-plugins` forced to **1.6.9** via npm `overrides` (solid-js is peer-pinned to 1.9.12 by @opentui/solid; 1.6.9 is exactly the seroval line solid 1.9.17 itself moved to — fixes the critical `fromJSON()` thenable-assimilation + memory-exhaustion advisories). `shell-quote` **removed** — it was an unused direct dependency carrying a critical `quote()` command-injection advisory. `diff` ^7 → **^9.0.0** (we only use `diffLines`, unchanged; 9.x ships CJS exports) — fixes the parsePatch/applyPatch DoS advisory. `brace-expansion` re-resolved to **5.0.12** (transitive, via `npm audit fix`) — fixes the DoS/recursion advisories."
+            }
+          ]
+        },
+        {
+          "heading": "Added",
+          "items": [
+            {
+              "title": "",
+              "text": "**Full model-catalog refresh across every built-in provider (verified 2026-10-17).** NVIDIA rebuilt from the live authenticated `GET /v1/models` registry (81 live endpoints, chat-capable IDs only — embeddings/guard/parse/video models excluded): **54 models** including Nemotron 3.5 Lightning/Super VL, DeepSeek V4.1 Flash, GLM-5.3/Flash, Gemma 4, DiffusionGemma, Kimi K2.6, Step 5 Preview, Palmyra (creative/ fin/med), Riva Translate and GPT-OSS 20B; 14 stale IDs (Llama 3.1/3.2/3.3 instruct, Nemotron Super 49B, GLM-5.2, GPT-OSS 120B, MiniMax M3, …) removed. Anthropic 3 → **14 models** (Opus 5.5/5/4.8/4.5, Fable 5.1, Sonnet 5.5/5/4.6/4.5, Haiku 5.5/4.5 + legacy dated snapshots). OpenAI 12 → **31** (GPT-6 Astra/Sol/Luna, GPT-5.6/5.5/5.4 families incl. Pro and Codex, o3/o4 legacy, GPT-4.1/4o). Google 7 → **15** (Gemini 4 Argon, 3.1 Pro Preview, 3.8→3.5 Flash lines, latest-aliases, Gemma 4 31B/26B A4B). OpenRouter 11 → **42** curated live slugs (Claude 5.5, GPT-6/5.6, Gemini 4/3.x, Kimi K3, Qwen3.5/Coder, GLM-5.3, Grok 4.7, Llama 4, Mistral Large 4, plus verified `:free` tiers). Context windows and $/1M prices cross-checked against models.dev and the OpenRouter public catalog."
+            },
+            {
+              "title": "",
+              "text": "**Provider resilience — retries with backoff and honest error classes (`src/providers/anthropic.js`, `openai-compat.js`).** Anthropic requests retry 429/529/5xx up to 4 tries with jitter, honoring `Retry-After`; openai-compat retries 429/502/503/529 exponentially (first retry is immediate unless `Retry-After` says otherwise). Provider errors now carry `.status`/`.retryAfterMs` so the session loop can act on them: rate limits **wait and retry** (honoring `Retry-After`, capped 30s) before falling back to model switching, `isQuotaError` (402/insufficient balance) still auto-switches models, and `isContextOverflowError` **compacts and retries once per turn**. Mid-stream SSE `error` events and fully-truncated streams now throw instead of silently yielding an empty answer; Anthropic `stop_reason` maps through to `finish_reason` (`max_tokens`→`length`, `tool_use`→`tool_calls`) and tool results carry `is_error` on both the wire and the history row (`isError`)."
+            },
+            {
+              "title": "Session-loop resilience + context hygiene (`src/core/session.js`)",
+              "text": "`_normalizeHistory()` slices every provider call from the first user row (no more leading orphan assistant/tool rows), compaction summaries are stored as **user-role rows** — openai-compat drops `role:'system'` history rows, so the summary used to silently vanish before the model ever saw it — `estimateTokens()` counts the system prompt and tool schemas, `contextEstimate()` backs a live `/context` window, and auto-compaction triggers at the context threshold mid-turn (once per turn). Failed tool outcomes are marked `isError` in history."
+            },
+            {
+              "title": "Two new tools — `todoread` and `tasks`",
+              "text": "read the current todo list, and list/output/kill background tasks (`bg:*` handles, auto-gone after 10min finished). Tool results are capped at **100k chars** (head + tail with a `[…truncated N chars…]` marker) across text, errors, and MCP payloads; `read` detects binaries and caps at 512KB / 2000 lines; `bash` takes `timeoutMs` (default 60s) and is killed by Ctrl-C; `webfetch` aborts with the session; `edit` gains a multi-edit `edits` array (each entry enforces a unique match — the single `oldString` path keeps its replace-first behavior)."
+            },
+            {
+              "title": "MCP tools are permission-gated",
+              "text": "new `mcp` permission key (default `ask`); patterns match the full tool name (`mcp__github__*`, exact names, denies), and `todoread` maps to the `read` rule."
+            },
+            {
+              "title": "Project steering reads `AGENTS.md` (`src/core/memory.js`)",
+              "text": "global LOOM.md plus cwd `LOOM.md`/`.loom/LOOM.md`/`AGENTS.md` and up to 3 parent directories (per-file 12k, project-section 24k caps), with `CLAUDE.md` as a fallback when no LOOM/AGENTS file exists."
+            },
+            {
+              "title": "Hooks: `userPromptSubmit` and `subagentStop` (`src/core/hooks.js`)",
+              "text": "`userPromptSubmit` runs before a prompt hits the model and can block the prompt (`decision:\"block\"` or a non-zero exit with stderr) or inject `<user-prompt-submit-hook>` context; `subagentStop` fires after a subagent finishes; `postToolUse` now receives `tool_response` (capped 4k)."
+            },
+            {
+              "title": "TUI/CLI:",
+              "text": "a `/compact` slash command (also Ctrl+X c), `/context` shows a live context-window estimate (tokens / window / %), background-task completions surface as toasts, and per-turn autosave keeps saved sessions current. `loom`'s `/compact` now uses the real `session.compact()`."
+            },
+            {
+              "title": "",
+              "text": "**Easier connector installs — `loom add connector` + a visible \"+ Add connector…\" row (`src/mcp/connector-presets.js`, `connectorAddLineCmd`).** The connector preset catalog moved from the TUI into the core layer so the shell and the TUI picker share one source. From the shell (or `/connectors add`), a preset name plus `-e KEY=V` flags expands to the full one-liner — `loom add connector supabase -e SUPABASE_ACCESS_TOKEN=xxx` — and missing keys fail with the exact `-e` flag and where to get the token instead of persisting a broken server. Leftover tokens append as trailing args (`… supabase --project-ref abcdef`), and anything that is not a preset name falls through to the generic `[-e KEY=V] <name> [--] <command> [args...]` form. The `/connectors` and `/mcp` browsers now pin a \"+ Add …\" row under the list (Enter opens the preset picker; `A` still works), and the one-line add editor accepts a bare preset name."
+            },
+            {
+              "title": "",
+              "text": "**Docker sandbox with a guided `/sandbox` wizard (`src/core/sandbox.js`, `SandboxModal`).** `/sandbox` (or `/sandbox setup`) opens a three-step modal: (1) Docker check — if missing, shows the platform install link with an \"open download page\" action and remembers the pending install; (2) OS pick — Alpine (~250 MB, apk), Debian Slim (~600 MB, apt) or Ubuntu (~900 MB, apt); (3) live build with a real progress UI: per-stage checklist (pull → create → start → essentials → browser → ready), a percentage bar driven by actual docker-pull layer bytes, and streamed install logs. Setup is fully asynchronous — the TUI never freezes — and the wizard can be esc'd while setup continues in the background. Setup pulls the chosen `node:20-*` image, creates the single shared `loom-sandbox` container with the project mounted at `/workspace`, installs essentials (git, bash, curl, ripgrep, coreutils) plus a headless Chromium where offered (best-effort). Isolation: project dir only, no host network, no `--privileged`. The container idles in the background; the dedicated **`sandbox` tool** runs one command inside it only when the agent decides isolation is needed (see Changed). `LOOM_SANDBOX=0` is a hard kill-switch. Saying \"docker is ready\" after installing reopens the wizard at the OS step."
+            },
+            {
+              "title": "Drive-to-completion harness (`src/core/session.js`)",
+              "text": "When the model ends a turn with todos still pending/in_progress (the \"stops between tasks\" failure), the loop injects a continuation listing the unfinished items — up to 5 nudges per turn, build mode only, only when the turn actually wrote todos. Cancelled/completed items via todowrite stop the nudging cleanly. Child subagent sessions inherit the same guard."
+            },
+            {
+              "title": "Transient provider-error retry",
+              "text": "Network blips / 5xx / stream resets now retry the model call twice (side-effect free) instead of killing the turn mid-task."
+            },
+            {
+              "title": "Specialist subagents (`src/core/agents.js`)",
+              "text": ": `research` (multi-source investigation, sourced report), `coder` (isolated implementation), `reviewer` (severity-ranked code review), `tester` (reproduce → test → green), `web` (headless-browser work). All non-delegating (`no task tool`)."
+            },
+            {
+              "title": "Main orchestrator prompt",
+              "text": "The `build` primary agent now carries an orchestrator role prompt (todo-first, delegate-to-specialists, verify, finish). Primary-agent prompts are actually wired into the system prompt now (`Session._primaryBlock()`) — previously `build`/`plan`/`chat` prompts were registry-only and never reached the model."
+            },
+            {
+              "title": "`browser` tool (`src/tools/browser.js`)",
+              "text": "Headless Chromium control via Playwright: goto/click/fill/press/text/eval/links/screenshot/close. Engine: bundled `playwright` if installed, else `playwright-core` + system Chrome/Edge. The page singleton persists across calls. Permissions: passive reads allow, interactive click/fill/press ask."
+            }
+          ]
+        },
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "Unit tests no longer read the developer's real `~/.loom` config",
+              "text": "(`src/core/session.test.js`, `agents.test.js`). `session.test.js` never set `LOOM_CONFIG_DIR`, and the config-merge test in `agents.test.js` DELETED the variable instead of restoring its temp dir — so once the local config picked a dynamic models.dev provider (or any provider the test process hadn't merged), every `new Session()` failed with `Unknown provider` and the whole `bun run test:unit` stage went red (36 failures). Both files now run hermetically against a temp config dir (restored/cleaned in `afterAll`)."
+            },
+            {
+              "title": "Agent loop no longer stops in the middle of work",
+              "text": "(`src/core/session.js` continuation guards — opencode/Claude-Code parity): **Truncation auto-continue.** `finish_reason=length` (output budget exhausted — the #1 cause of mid-task stops with reasoning models, where thinking eats max_tokens and the answer never streams) now continues the turn with a \"continue exactly from where it stopped\" nudge instead of dead-ending with a placeholder — up to 5 continuations per turn. Empty truncated replies also drop the empty assistant row from history (Anthropic 400s on empty assistant messages, which silently killed subsequent calls). **Empty-reply nudges raised 1 → 3 per turn** (provider hiccups repeat). **Premature-wrap-up detection broadened.** The drive guard now also fires when tools ran, todos exist, and the reply LOOKS unfinished (short, or ends on a promise like \"Now I will…\") — catching models that never call todowrite. Drive nudges raised 5 → 8 per turn. Leftover todos are surfaced to the UI whenever the guard engaged."
+            }
+          ]
+        },
+        {
+          "heading": "Changed",
+          "items": [
+            {
+              "title": "",
+              "text": "**Sandbox commands are now routed through Docker when the agent decides it needs the sandbox** — instead of quietly running on the host: `bash` gained an opt-in **`sandbox: true`** parameter; the same command then runs via `docker exec loom-sandbox sh -lc \"<command>\"` (`workdir /workspace`). If the sandbox isn't set up the call FAILS with the `/sandbox` setup hint — it never silently falls back to the host. The system prompt now states the exact routing (build-mode tool list + a per-turn **\"Sandbox (Docker, ready)\"** block, resolved lazily so `/sandbox setup|on|off` applies from the next turn): sandbox-intended commands go through the `sandbox` tool or `bash {sandbox:true}`, ordinary commands stay on the host. The `sandbox` tool description spells out the `docker exec … sh -lc` shape, and the tool now flows through the same permission gate as bash (dangerous commands prompt; user-approved calls carry `_approved`)."
+            },
+            {
+              "title": "Sandbox is now opt-in per command, not a global router",
+              "text": "Enabling the sandbox no longer hijacks the bash tool — every host command keeps running on your machine (Windows included) exactly as before. Instead, a dedicated **`sandbox` tool** appears; the agent calls it only when isolation is genuinely needed (you asked for the sandbox, the command is risky, or a Linux-only environment is required). Each call revives the container if it stopped (e.g. after a Docker Desktop restart) and re-mounts the current project, then runs just that one command via `docker exec`. The container idles in the background between calls; `/sandbox off` disables the tool (not the host), `/sandbox on` re-enables it. The setup wizard's build step also became fully non-blocking: docker pull streams per-layer progress into a live percentage bar, package installs stream their output, and the TUI stays responsive throughout (esc lets setup finish in the background)."
+            },
+            {
+              "title": "Every docker status check is now spawn-based (non-blocking)",
+              "text": "The last synchronous `execFileSync` calls — `detectDocker()` (wizard open, setup start, \"docker is ready\" resume), `sandboxStatus()` (session start, `/sandbox status`, `/sandbox on`), and `/sandbox rm` — blocked the whole event loop for up to 10–30 s while Docker Desktop answered, freezing the TUI (no cursor, no renders) and swallowing live progress updates. New async twins (`detectDockerAsync`, `sandboxStatusAsync`, `sandboxPending`) stream results back via promises; the wizard shows a spinner during the check instead of hanging; the session-start pending reminder is now a config-only read (zero docker calls)."
+            },
+            {
+              "title": "Slash popup decluttered",
+              "text": "The autocomplete popup and command palette now show a short one-line description per command — argument syntax is no longer appended (it lives in `/help` and the README table). Duplicate entries were removed from the picker while their handlers stay callable: `/model` → `/models`, `/thinking` + `/details` → `/settings`, `/rewind` → `/restore` (40 → 36 entries). Every desc was shortened to ~2–35 chars so rows fit on one clean line. README table regenerated from the real list (it previously advertised commands that no longer exist)."
+            },
+            {
+              "title": "TUI design overhaul",
+              "text": "The splash leads with the full LOOM CODE wordmark in solid terracotta over a separator rule and a pill-style status row; the default \"Loom Dark\" (and Light) palettes got deeper surface stepping so panels read without borders. Every selection surface — command palette, slash/file popups, select modals, permission popup — now uses a tinted active row with a `▸` marker; the command palette finally renders each command's description; modals gained a title divider; toasts carry a kind-colored status dot (● ok / ✖ error / ◆ info) and clip long text so they never cover the chat. System notices sit on a tinted surface, the assistant footer is brand-colored, markdown headings get an h1/h2/h3 color hierarchy, the input placeholder color-codes /commands @file !shell, and hard-coded reds now follow the theme's error color. Still grid-line-free in the main view — color and spacing do the work, no box frames."
+            },
+            {
+              "title": "Sidebar version now tracks `package.json`",
+              "text": "(it was stuck at a hardcoded v1.2.0 while the package moved on); splash and sidebar share one source."
+            },
+            {
+              "title": "`task` tool description now lists every built-in subagent with its specialty",
+              "text": ""
+            },
+            {
+              "title": "Stop messages show the real state, not canned text",
+              "text": "Continuation nudges now quote the model's ACTUAL last message plus the open todo list (instead of one identical line every time); the empty-reply nudge reports the real tool-call count; a build turn that ends with open todos returns them (`resp.openTodos`) and the TUI appends \"Stopped with N todo(s) still open: …\" with the actual items; the interrupt line reports kept chars + the in-progress todo; the plan-complete line includes the planned step count; \"(no response)\"/\"(interrupted)\" placeholders describe what happened."
+            },
+            {
+              "title": "Sessions now live in per-session folders inside the project",
+              "text": "(claude-code/opencode style): `<project>/.loom/sessions/<id>/session.json` (metadata) + `messages.jsonl` (one message per line, append/rewrite-safe). Old flat `~/.loom/sessions/<id>.json` files stay readable and are migrated into the project folder on the next save; the /sessions picker merges both."
+            }
+          ]
+        },
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "Resuming a session 400'd the next turn",
+              "text": "(`NVIDIA error 400: missing field tool_call_id`). The resume path rebuilt the in-memory message list from `{role, content, toolCalls}` only — dropping `toolCallId` — so the provider payload carried a tool row with no id. Resume now preserves `toolCallId` (and aliases legacy snake_case `tool_calls`/`tool_call_id` on load); both providers also skip orphaned tool rows defensively instead of failing the turn."
+            },
+            {
+              "title": "\"The model ended the turn without any text\" now says why when it knows",
+              "text": "`finish_reason` is captured from the stream; a truncated reply (reasoning ate the output budget) reports that instead of a mystery placeholder."
             }
           ]
         }
@@ -305,6 +1019,7 @@
     },
     {
       "version": "1.2.36",
+      "date": "",
       "title": "fix `loom web` / `loom acp` / `loom attach`",
       "sections": [
         {
@@ -320,6 +1035,7 @@
     },
     {
       "version": "1.2.35",
+      "date": "",
       "title": "security hardening",
       "sections": [
         {
@@ -364,6 +1080,7 @@
     },
     {
       "version": "1.2.34",
+      "date": "",
       "title": "bundle bun with the npm install",
       "sections": [
         {
@@ -383,6 +1100,7 @@
     },
     {
       "version": "1.2.33",
+      "date": "",
       "title": "fix frozen splash on global installs + stable model picker",
       "sections": [
         {
@@ -406,6 +1124,7 @@
     },
     {
       "version": "Unreleased",
+      "date": "",
       "title": "",
       "sections": [
         {
@@ -587,7 +1306,8 @@
     },
     {
       "version": "1.2.0",
-      "title": "2026-08-12",
+      "date": "2026-08-12",
+      "title": "",
       "sections": [
         {
           "heading": "Added",
@@ -670,6 +1390,7 @@
     },
     {
       "version": "1.1.0",
+      "date": "",
       "title": "",
       "sections": [
         {
@@ -697,6 +1418,7 @@
     },
     {
       "version": "1.0.0",
+      "date": "",
       "title": "",
       "sections": [
         {

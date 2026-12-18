@@ -3,6 +3,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const OUT_PATH = join("public", "data", "changelog.json");
+const REMOTE_CHANGELOG_RAW =
+  "https://raw.githubusercontent.com/toshalkumbhar8979-design/loomcode/main/CHANGELOG.md";
+const REMOTE_CHANGELOG_VIEW =
+  "https://github.com/toshalkumbhar8979-design/loomcode/blob/main/CHANGELOG.md";
 
 function getRepoUrl() {
   try {
@@ -48,14 +52,11 @@ function parseGitCommits(repoUrl) {
   const commits = [];
   const chunks = raw.split(sep);
 
-  // When git prints --shortstat with --pretty=format ending in sep,
-  // the shortstat line for commit i appears at the start of chunk i+1.
   for (let i = 0; i < chunks.length; i++) {
     const chunk = chunks[i];
     if (!chunk.includes(fieldSep)) continue;
 
     let headerPart = chunk;
-    // Strip leading stat line belonging to previous commit
     const prevCommit = commits[commits.length - 1];
     if (prevCommit) {
       const statMatch = chunk.match(/^\s*(\d+\s+files?\s+changed[^\n]*)\r?\n/);
@@ -63,7 +64,6 @@ function parseGitCommits(repoUrl) {
         applyShortstat(prevCommit, statMatch[1]);
         headerPart = chunk.slice(statMatch[0].length);
       } else {
-        // Trim leading blank lines
         headerPart = chunk.replace(/^\s+/, "");
       }
     }
@@ -97,7 +97,6 @@ function parseGitCommits(repoUrl) {
     });
   }
 
-  // Handle trailing shortstat after the last sep chunk
   const tail = chunks[chunks.length - 1];
   if (tail && !tail.includes(fieldSep) && commits.length > 0) {
     const statMatch = tail.match(/(\d+\s+files?\s+changed[^\n]*)/);
@@ -116,9 +115,9 @@ function applyShortstat(commit, statLine) {
   commit.deletions = del ? Number(del[1]) : 0;
 }
 
-function parseMarkdownChangelog() {
-  if (!existsSync("CHANGELOG.md")) return [];
-  const md = readFileSync("CHANGELOG.md", "utf8").replace(/\r\n/g, "\n");
+function parseMarkdownChangelog(mdRaw) {
+  if (!mdRaw) return [];
+  const md = mdRaw.replace(/\r\n/g, "\n");
   const lines = md.split("\n");
   const releases = [];
   let currentRelease = null;
@@ -128,7 +127,9 @@ function parseMarkdownChangelog() {
   const flushItem = () => {
     if (currentItem && currentSection) {
       currentItem.text = currentItem.text.replace(/\s+/g, " ").trim();
-      if (currentItem.text) currentSection.items.push(currentItem);
+      if (currentItem.text || currentItem.title) {
+        currentSection.items.push(currentItem);
+      }
     }
     currentItem = null;
   };
@@ -148,15 +149,18 @@ function parseMarkdownChangelog() {
   };
 
   for (const line of lines) {
-    // Reference link footer lines like [1.2.0]: https://...
     if (/^\[[^\]]+\]:\s*https?:\/\//.test(line.trim())) continue;
 
-    const releaseMatch = line.match(/^##\s+\[([^\]]+)\](?:\s*[—-]\s*(.+))?$/);
+    const releaseMatch = line.match(/^##\s+\[([^\]]+)\](?:\s*[—–-]\s*(.+))?$/);
     if (releaseMatch) {
       flushRelease();
+      const version = releaseMatch[1].trim();
+      const rest = (releaseMatch[2] || "").trim();
+      const isDate = /^\d{4}-\d{2}-\d{2}$/.test(rest);
       currentRelease = {
-        version: releaseMatch[1].trim(),
-        title: (releaseMatch[2] || "").trim(),
+        version,
+        date: isDate ? rest : "",
+        title: isDate ? "" : rest,
         sections: [],
       };
       currentSection = null;
@@ -207,10 +211,34 @@ function parseMarkdownChangelog() {
   return releases;
 }
 
-function main() {
+async function loadChangelogMarkdown() {
+  try {
+    const res = await fetch(REMOTE_CHANGELOG_RAW, {
+      signal: AbortSignal.timeout(10000),
+      headers: { "User-Agent": "loom-website-build" },
+    });
+    if (res.ok) {
+      const text = await res.text();
+      if (text && text.includes("## [")) {
+        console.log(`generate-changelog: fetched remote loomcode CHANGELOG.md (${text.length} bytes)`);
+        return { text, source: "remote" };
+      }
+    }
+  } catch (err) {
+    console.warn("generate-changelog: remote fetch failed, falling back to local:", err?.message ?? err);
+  }
+
+  if (existsSync("CHANGELOG.md")) {
+    return { text: readFileSync("CHANGELOG.md", "utf8"), source: "local" };
+  }
+  return { text: "", source: "none" };
+}
+
+async function main() {
   const repoUrl = getRepoUrl();
   const commits = parseGitCommits(repoUrl);
-  const releases = parseMarkdownChangelog();
+  const { text: mdText, source } = await loadChangelogMarkdown();
+  const releases = parseMarkdownChangelog(mdText);
 
   let finalCommits = commits;
   if (!finalCommits) {
@@ -233,6 +261,7 @@ function main() {
     /* default main */
   }
 
+  const latestRelease = releases.find((r) => /^\d/.test(r.version));
   const totalFiles = finalCommits.reduce((n, c) => n + c.filesChanged, 0);
   const totalInsertions = finalCommits.reduce((n, c) => n + c.insertions, 0);
   const totalDeletions = finalCommits.reduce((n, c) => n + c.deletions, 0);
@@ -241,10 +270,14 @@ function main() {
     generatedAt: new Date().toISOString(),
     repoUrl,
     branch,
+    changelogSourceUrl: REMOTE_CHANGELOG_VIEW,
+    changelogRawUrl: REMOTE_CHANGELOG_RAW,
+    changelogFetchedFrom: source,
     stats: {
       totalCommits: finalCommits.length,
       totalReleases: releases.length,
-      latestVersion: releases.find((r) => /^\d/.test(r.version))?.version || "1.2.44",
+      latestVersion: latestRelease?.version || "1.8.7",
+      latestReleaseDate: latestRelease?.date || "",
       latestCommitDate: finalCommits[0]?.date || "",
       totalFiles,
       totalInsertions,
@@ -257,7 +290,7 @@ function main() {
   mkdirSync(dirname(OUT_PATH), { recursive: true });
   writeFileSync(OUT_PATH, JSON.stringify(payload, null, 2), "utf8");
   console.log(
-    `generate-changelog: wrote ${OUT_PATH} (${finalCommits.length} commits, ${releases.length} releases)`
+    `generate-changelog: wrote ${OUT_PATH} (${finalCommits.length} commits, ${releases.length} releases from ${source})`
   );
 }
 

@@ -649,10 +649,126 @@
     var clPanelGit = document.getElementById("clPanelGit");
     var clPanelReleases = document.getElementById("clPanelReleases");
 
-    var clData = { commits: [], releases: [], stats: {}, branch: "main" };
-    var activeTab = "git";
+    var clData = {
+      commits: [],
+      releases: [],
+      stats: {},
+      branch: "main",
+      changelogSourceUrl: "https://github.com/toshalkumbhar8979-design/loomcode/blob/main/CHANGELOG.md",
+      changelogRawUrl: "https://raw.githubusercontent.com/toshalkumbhar8979-design/loomcode/main/CHANGELOG.md",
+    };
+    var activeTab = "releases";
     var activeFilter = "all";
     var searchQuery = "";
+
+    function parseMarkdownChangelog(mdRaw) {
+      if (!mdRaw) return [];
+      var lines = mdRaw.replace(/\r\n/g, "\n").split("\n");
+      var releases = [];
+      var currentRelease = null;
+      var currentSection = null;
+      var currentItem = null;
+
+      function flushItem() {
+        if (currentItem && currentSection) {
+          currentItem.text = currentItem.text.replace(/\s+/g, " ").trim();
+          if (currentItem.text || currentItem.title) currentSection.items.push(currentItem);
+        }
+        currentItem = null;
+      }
+
+      function flushSection() {
+        flushItem();
+        if (currentSection && currentRelease && currentSection.items.length > 0) {
+          currentRelease.sections.push(currentSection);
+        }
+        currentSection = null;
+      }
+
+      function flushRelease() {
+        flushSection();
+        if (currentRelease) releases.push(currentRelease);
+        currentRelease = null;
+      }
+
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        if (/^\[[^\]]+\]:\s*https?:\/\//.test(line.trim())) continue;
+
+        var relMatch = line.match(/^##\s+\[([^\]]+)\](?:\s*[—–-]\s*(.+))?$/);
+        if (relMatch) {
+          flushRelease();
+          var version = relMatch[1].trim();
+          var rest = (relMatch[2] || "").trim();
+          var isDate = /^\d{4}-\d{2}-\d{2}$/.test(rest);
+          currentRelease = {
+            version: version,
+            date: isDate ? rest : "",
+            title: isDate ? "" : rest,
+            sections: [],
+          };
+          currentSection = null;
+          continue;
+        }
+
+        if (!currentRelease) continue;
+
+        var secMatch = line.match(/^###\s+(.+)$/);
+        if (secMatch) {
+          flushSection();
+          currentSection = { heading: secMatch[1].trim(), items: [] };
+          continue;
+        }
+
+        var bulletMatch = line.match(/^-\s+(.+)$/);
+        if (bulletMatch) {
+          flushItem();
+          if (!currentSection) currentSection = { heading: "Highlights", items: [] };
+          var raw = bulletMatch[1].trim();
+          var boldLead = raw.match(/^\*\*(.+?)\*\*(?:\s*[—–-]\s*|\.\s+|\s+)?(.*)$/);
+          if (boldLead) {
+            currentItem = {
+              title: boldLead[1].replace(/\.$/, "").trim(),
+              text: (boldLead[2] || "").trim(),
+            };
+          } else {
+            currentItem = { title: "", text: raw };
+          }
+          continue;
+        }
+
+        var subBulletMatch = line.match(/^\s{2,}-\s+(.+)$/);
+        if (subBulletMatch && currentItem) {
+          currentItem.text += " " + subBulletMatch[1].trim();
+          continue;
+        }
+
+        if (currentItem && /^\s{2,}\S/.test(line)) {
+          currentItem.text += " " + line.trim();
+        }
+      }
+
+      flushRelease();
+      return releases;
+    }
+
+    function updateStatsUI() {
+      var latestRel = (clData.releases || []).find(function (r) {
+        return /^\d/.test(r.version);
+      });
+      if (clStatCommits) clStatCommits.textContent = String((clData.commits || []).length);
+      if (clStatReleases) clStatReleases.textContent = String((clData.releases || []).length);
+      if (clStatVersion) {
+        var ver = (latestRel && latestRel.version) || (clData.stats && clData.stats.latestVersion) || "";
+        if (ver) clStatVersion.textContent = "v" + ver;
+      }
+      if (clStatUpdated) {
+        var dt = (latestRel && latestRel.date) || (clData.stats && clData.stats.latestReleaseDate) || (clData.stats && clData.stats.latestCommitDate) || "";
+        if (dt) clStatUpdated.textContent = formatDisplayDate(dt);
+      }
+      if (clCountGit) clCountGit.textContent = "(" + (clData.commits || []).length + ")";
+      if (clCountReleases) clCountReleases.textContent = "(" + (clData.releases || []).length + ")";
+    }
 
     function formatDisplayDate(isoDate) {
       if (!isoDate) return "";
@@ -803,7 +919,8 @@
         var headHtml =
           '<div class="release-head">' +
           '<span class="release-version">' + escapeHtml(rel.version) + "</span>" +
-          (rel.title ? '<span class="release-title">' + escapeHtml(rel.title) + "</span>" : "") +
+          (rel.title ? '<span class="release-title">' + formatInlineMd(rel.title) + "</span>" : "") +
+          (rel.date ? '<span class="release-date">' + escapeHtml(formatDisplayDate(rel.date)) + "</span>" : "") +
           "</div>";
 
         var sectionsHtml = (rel.sections || [])
@@ -812,6 +929,9 @@
             var cls = "release-sec";
             if (hLow.indexOf("fix") !== -1) cls += " release-sec--fixed";
             else if (hLow.indexOf("remov") !== -1) cls += " release-sec--removed";
+            else if (hLow.indexOf("perf") !== -1) cls += " release-sec--perf";
+            else if (hLow.indexOf("test") !== -1) cls += " release-sec--tests";
+            else if (hLow.indexOf("chang") !== -1) cls += " release-sec--changed";
 
             var itemsHtml = (sec.items || [])
               .map(function (item) {
@@ -838,6 +958,10 @@
       if (clFilters) clFilters.style.display = activeTab === "git" ? "flex" : "none";
       if (clPanelGit) clPanelGit.classList.toggle("active", activeTab === "git");
       if (clPanelReleases) clPanelReleases.classList.toggle("active", activeTab === "releases");
+      if (clBranch) {
+        clBranch.textContent =
+          activeTab === "releases" ? "loomcode/CHANGELOG.md ↗" : clData.branch || "main";
+      }
       if (activeTab === "git") renderGitLog();
       else renderReleases();
     }
@@ -883,22 +1007,33 @@
       .then(function (data) {
         clData = data;
         if (clLoading) clLoading.hidden = true;
-        if (clBranch && data.branch) clBranch.textContent = data.branch;
-        if (clStatCommits) clStatCommits.textContent = String((data.commits || []).length);
-        if (clStatReleases) clStatReleases.textContent = String((data.releases || []).length);
-        if (clStatVersion && data.stats && data.stats.latestVersion) {
-          clStatVersion.textContent = "v" + data.stats.latestVersion;
-        }
-        if (clStatUpdated && data.stats && data.stats.latestCommitDate) {
-          clStatUpdated.textContent = formatDisplayDate(data.stats.latestCommitDate);
-        }
-        if (clCountGit) clCountGit.textContent = "(" + (data.commits || []).length + ")";
-        if (clCountReleases) clCountReleases.textContent = "(" + (data.releases || []).length + ")";
+        updateStatsUI();
         renderActiveView();
+
+        // Live-sync latest releases directly from GitHub raw CHANGELOG.md
+        var rawUrl =
+          data.changelogRawUrl ||
+          "https://raw.githubusercontent.com/toshalkumbhar8979-design/loomcode/main/CHANGELOG.md";
+        return fetch(rawUrl)
+          .then(function (r) {
+            return r.ok ? r.text() : null;
+          })
+          .then(function (md) {
+            if (!md || md.indexOf("## [") === -1) return;
+            var liveReleases = parseMarkdownChangelog(md);
+            if (liveReleases.length) {
+              clData.releases = liveReleases;
+              updateStatsUI();
+              if (activeTab === "releases") renderReleases();
+            }
+          })
+          .catch(function () {
+            /* keep build-time changelog silently */
+          });
       })
       .catch(function () {
         if (clLoading) clLoading.hidden = true;
-        if (clResultMeta) clResultMeta.textContent = "Could not load git changelog.";
+        if (clResultMeta) clResultMeta.textContent = "Could not load changelog.";
         if (clEmpty) clEmpty.hidden = false;
       });
   }

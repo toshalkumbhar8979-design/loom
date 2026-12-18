@@ -2277,8 +2277,20 @@ html[data-theme="light"] .footer-wordmark span {
   margin-bottom: 0.65rem;
 }
 
+.cl-source-link:hover { border-color: var(--accent); color: var(--accent); }
+
+.release-date {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
 .release-sec.release-sec--fixed h4 { color: var(--amber); }
 .release-sec.release-sec--removed h4 { color: var(--danger); }
+.release-sec.release-sec--perf h4 { color: var(--sky); }
+.release-sec.release-sec--tests h4 { color: var(--info); }
+.release-sec.release-sec--changed h4 { color: var(--accent); }
 
 .release-items { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; }
 
