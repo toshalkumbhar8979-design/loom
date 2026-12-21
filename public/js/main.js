@@ -43,16 +43,12 @@
     });
   }
 
-  /* ---------- Scroll progress thread + navbar elevation ---------- */
+  /* ---------- Navbar elevation on scroll ---------- */
   var nav = document.querySelector(".nav");
-  var root = document.documentElement;
   var scrollTicking = false;
 
   function updateScrollUI() {
     var y = window.scrollY || window.pageYOffset || 0;
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    var progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-    root.style.setProperty("--scroll-progress", progress.toFixed(4));
     if (nav) nav.classList.toggle("scrolled", y > 18);
     scrollTicking = false;
   }
