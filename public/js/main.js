@@ -1039,6 +1039,30 @@
       });
   }
 
+  /* ---------- Silently keep homepage release pill current ---------- */
+  var heroLatestVersion = document.getElementById("heroLatestVersion");
+  if (heroLatestVersion) {
+    fetch("https://raw.githubusercontent.com/toshalkumbhar8979-design/loomcode/main/CHANGELOG.md", {
+      cache: "no-cache",
+    })
+      .then(function (r) {
+        return r.ok ? r.text() : null;
+      })
+      .then(function (md) {
+        if (!md) return;
+        var m = md.match(/^##\s+\[(\d+\.\d+\.\d+[^\]]*)\]/m);
+        if (m && m[1]) {
+          var nextVer = "v" + m[1].trim();
+          if (heroLatestVersion.textContent !== nextVer) {
+            heroLatestVersion.textContent = nextVer;
+          }
+        }
+      })
+      .catch(function () {
+        /* keep static version silently */
+      });
+  }
+
   /* ---------- Escaping helpers ---------- */
   function escapeHtml(str) {
     return String(str == null ? "" : str)

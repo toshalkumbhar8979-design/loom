@@ -1,21 +1,49 @@
 {
-  "generatedAt": "2026-12-18T21:38:30.413Z",
+  "generatedAt": "2026-12-21T19:29:01.339Z",
   "repoUrl": "https://github.com/toshalkumbhar8979-design/loom",
   "branch": "main",
   "changelogSourceUrl": "https://github.com/toshalkumbhar8979-design/loomcode/blob/main/CHANGELOG.md",
   "changelogRawUrl": "https://raw.githubusercontent.com/toshalkumbhar8979-design/loomcode/main/CHANGELOG.md",
   "changelogFetchedFrom": "remote",
   "stats": {
-    "totalCommits": 18,
-    "totalReleases": 22,
-    "latestVersion": "1.8.7",
-    "latestReleaseDate": "2026-12-14",
+    "totalCommits": 20,
+    "totalReleases": 24,
+    "latestVersion": "1.10.0",
+    "latestReleaseDate": "2026-12-21",
     "latestCommitDate": "2026-12-19",
-    "totalFiles": 16018,
-    "totalInsertions": 1711457,
-    "totalDeletions": 1700274
+    "totalFiles": 16030,
+    "totalInsertions": 1712480,
+    "totalDeletions": 1700407
   },
   "commits": [
+    {
+      "hash": "edeef442e26bb84d592880cb277c8bb0eea45f22",
+      "shortHash": "edeef44",
+      "date": "2026-12-19",
+      "isoDate": "2026-12-19T03:17:31+05:30",
+      "author": "Toshal Kumbhar",
+      "subject": "Update styles and scripts; add experience, identity, and product CSS",
+      "body": "",
+      "type": "chore",
+      "url": "https://github.com/toshalkumbhar8979-design/loom/commit/edeef442e26bb84d592880cb277c8bb0eea45f22",
+      "filesChanged": 6,
+      "insertions": 29,
+      "deletions": 47
+    },
+    {
+      "hash": "470019362b2c6c81ac94a3fc88ab88335eb02909",
+      "shortHash": "4700193",
+      "date": "2026-12-19",
+      "isoDate": "2026-12-19T03:10:11+05:30",
+      "author": "Toshal Kumbhar",
+      "subject": "Sync changelog live from loomcode/CHANGELOG.md (v1.8.7)",
+      "body": "",
+      "type": "docs",
+      "url": "https://github.com/toshalkumbhar8979-design/loom/commit/470019362b2c6c81ac94a3fc88ab88335eb02909",
+      "filesChanged": 6,
+      "insertions": 994,
+      "deletions": 86
+    },
     {
       "hash": "f4b22be584cf5d0f84a0e49b0921daba5d51ed70",
       "shortHash": "f4b22be",
@@ -270,6 +298,178 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.10.0",
+      "date": "2026-12-21",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Added",
+          "items": [
+            {
+              "title": "One-command ACP editor setup",
+              "text": "`loom acp` in an interactive terminal now detects installed editors, safely merges a `Loom Code` agent into Zed, JetBrains (`~/.jetbrains/acp.json`), and VS Code-family settings (VS Code, Insiders, VSCodium, Cursor, Windsurf, Trae), then exits. Piped stdio keeps starting the ACP server, while `loom acp --server` is an explicit protocol-only mode that never edits configs. Setup preserves JSONC comments, trailing commas, unrelated settings, and existing Loom `env`/extra fields, writes atomically with `<file>.loom-acp.bak` backups, is idempotent, and leaves malformed files untouched. VS Code-family editors are configured only when the `formulahendry.acp-client` extension is already installed; Loom prints the install command instead of installing it. Added `--setup`, `--print`, `--ide`, `--all`, and `--dry-run` flags plus manual launch guidance for Neovim, Emacs, Sublime Text, Qt Creator, Obsidian, and NetBeans. Generated editor entries launch `acp --server`."
+            },
+            {
+              "title": "TinyFish + Exa web tools",
+              "text": "`websearch` now tries only TinyFish's free keyless MCP search (optional `TINYFISH_API_KEY`) and then Exa (`EXA_API_KEY`), instead of Brave, Tavily, SearXNG, DuckDuckGo, and Wikipedia. `webfetch` keeps direct SSRF-guarded HTTP(S) fetching and falls back to TinyFish `fetch_content` and Exa `/contents` when the direct request fails or is blocked."
+            },
+            {
+              "title": "Runtime custom tools (`define_tool`)",
+              "text": "Build-mode agents can create or update, list, and remove persistent custom tools from a JSON parameter schema and a `{{param}}` shell command template. Definitions are stored atomically under `<configDir>/tools/<name>.json`, appear as `custom__<name>` on the next turn (or via `tool_search` when deferred), and persist across sessions. Custom tools inherit `bash` permission and dangerous-command checks, remain blocked in Plan/Chat and read-only profiles, and shell-quote substituted argument values."
+            },
+            {
+              "title": "Durable background jobs and background subagents",
+              "text": "Shell commands and delegated subagents can run with `background: true` and return immediately with a job id. Job metadata is stored atomically under `<configDir>/jobs/<id>.json` with a capped 2 MB `<id>.log`; dead-owner jobs are recovered as `interrupted`. The `tasks` tool now covers durable jobs (`list`, `output`, `kill`, `cancel`, `clear`), `/tasks [clear]` lists or clears finished jobs, and finished background subagents update their job and inject a report into the parent session on the next turn (or emit `background:report`). One-shot CLI runs wait for running jobs (`--job-timeout <sec>` / `LOOM_JOB_WAIT_MS`) and consume goal/report follow-ups automatically."
+            },
+            {
+              "title": "Goal Mode",
+              "text": "`/goal <objective>` starts a persisted autonomous objective loop with an evidence-based verifier (`goalVerifier: false` for heuristics), progress/stall tracking, `goalMaxRounds`, `goalMaxStalls`, `goalCostCapUsd`, and `/goal status|pause|resume|clear`. Active goals persist in saved sessions and restore **paused** after a restart; child/subagent sessions never start or inherit goals. TUI auto-drive consumes `goal:continue`, `goal:finished`, `background:report`, and `jobs:changed` events; CLI sessions consume goal prompts and reports through follow-up turns."
+            },
+            {
+              "title": "Expanded lifecycle hooks",
+              "text": "Added `postToolUseFailure`, `stopFailure`, `subagentStart`, `sessionStart`, `sessionEnd`, `instructionsLoaded`, `preCompact`, `postCompact`, `modelSwitch`, `configChange`, `cwdChanged`, `fileChanged`, `jobStart`, and `jobComplete` alongside the existing hook names. Hook actions support shell commands, HTTP endpoints, and prompt text with `{{...}}` interpolation, arrays run in order, and `additionalContext` merges into turn/tool context. `stop` is now blocking-capable with up to two feedback cycles; `sessionStart`/`instructionsLoaded` fire once per live session; `postToolUse` runs for every tool result. `stop` hook failures after an error or interrupt do not restart the turn."
+            },
+            {
+              "title": "Cwd-aware environment awareness",
+              "text": "Every session, subagent, worktree, web, and ACP run now gets a runtime environment block in its system prompt with the resolved working directory, OS/release/arch and WSL status, actual shell/tool semantics, local date/weekday/timezone, Bun/Node runtime, git root/branch/detached/dirty counts, project/package-manager markers, and fresh-shell/workdir rules. `Session` accepts an explicit `cwd`, subagents initialize in the parent workspace before worktree overrides, and memory loading/remembering uses the session cwd instead of `process.cwd()`."
+            },
+            {
+              "title": "Project plugin trust approvals",
+              "text": "Global plugins under `~/.loom/plugins` remain trusted by location, while `.loom/plugins` project plugins stay inert until approved with `/plugins trust <id>` (TUI/CLI) or `loom plugins trust <id>`. Approvals are stored in `<configDir>/plugins-trust.json` and pinned to the plugin directory plus a SHA-256 digest of every file in the folder; any edit requires re-approval, symlink escapes are rejected, and `/plugins revoke <id>` disables approval. Untrusted project plugins cannot override trusted global plugins. `/plugins` lists plugins and trust status, with TUI and CLI help/completion (59 slash commands in the picker)."
+            },
+            {
+              "title": "Swarm Mode",
+              "text": "The new `swarm` tool and `/swarm <goal>` command (Build mode) dispatch preset specialist teams: `research` (default parallel explore/research/architect investigation), `review` (parallel reviewers over a target), or `build` (parallel planning swarm followed by a bounded coder/reviewer implementation loop). Supports 1–6 custom members, models, worktrees, iteration caps, and concurrency; reports aggregate per-member results with total tokens, cost, and elapsed time. The manual-only `security` agent is excluded. Main orchestrator prompts now route delegation across `task`, `spawn_agents`, and `swarm`, and subagent permissions inherit from the parent while forwarding permission prompts."
+            },
+            {
+              "title": "Canonical agent roster",
+              "text": "Removed duplicate built-ins `general` and `scout`; `coder` and `research` are the canonical specialists, while legacy `@general`/`@scout` aliases and old config overrides still migrate. The `@agent` popup and `/agents` report no longer list duplicate roles."
+            },
+            {
+              "title": "Web UI redesign",
+              "text": "Reworked the single-page web client into a cohesive glass dark/light interface with an ambient grid backdrop, responsive thread rail, two-column hero workspace with starter cards and a mock session-flow preview, refined composer/modals/toasts, and a mobile thread drawer. Existing IDs, APIs, SSE streaming, authentication, and keyboard behavior are preserved."
+            }
+          ]
+        },
+        {
+          "heading": "Security",
+          "items": [
+            {
+              "title": "Plugin isolation hardening",
+              "text": "Untrusted project plugin entries, hooks, tools, and MCP servers are never loaded or executed. Plugin tool and hook calls receive a minimal cloned context (`cwd` and plugin metadata, plus cloned arguments) instead of the host session, signals, or callbacks, and plugin entry resolution enforces realpath confinement inside the plugin folder."
+            }
+          ]
+        },
+        {
+          "heading": "Tests",
+          "items": [
+            {
+              "title": "",
+              "text": "Unit coverage for environment snapshots (non-git/git repos, dirty counts, missing directories, dates), cwd-scoped memory reads/writes and CLAUDE.md fallback, explicit Session cwd prompts, and subagent workspace inheritance."
+            },
+            {
+              "title": "",
+              "text": "Unit coverage for the project plugin trust lifecycle (untrusted inertness, digest pinning and tamper invalidation, cache clearing on re-approval, revocation, global plugin trust, `/plugins` commands), minimal plugin tool context, and cloned parameters/hook payloads."
+            },
+            {
+              "title": "",
+              "text": "Swarm Mode tests cover presets, concurrency and context digests, custom members/aliases/worktrees, review parsing, build planning/fix loops, validation, parent permission inheritance/callback forwarding, and `/agents` canonical roster checks."
+            },
+            {
+              "title": "",
+              "text": "Unit coverage for durable jobs (persistence, truncation, filtering, dead-owner recovery, clearing, invalid ids), background subagents and report injection, Goal Mode state/verifier/caps/persistence, expanded hook actions (shell/HTTP/prompt, arrays, blocking `stop`, fail-open non-blocking hooks), and custom tool validation, persistence, deferred loading, execution, cleanup, and bash-permission inheritance."
+            },
+            {
+              "title": "",
+              "text": "ACP setup tests cover editor detection, JSONC-preserving config merges, backups, idempotency, dry runs, manual snippets, launch resolution, and CLI dispatch including protocol-only `--server`."
+            },
+            {
+              "title": "",
+              "text": "58 interactive TUI tests, 574 unit tests (2 skipped) across 52 files, and the 9-scenario offline harness pass."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.9.0",
+      "date": "2026-12-19",
+      "title": "",
+      "sections": [
+        {
+          "heading": "Added",
+          "items": [
+            {
+              "title": "Unified checkpoints and rewind",
+              "text": "`/checkpoint [label]` saves a project's working tree and conversation state together, `/checkpoints` lists them newest first, and `/rewind [number|id|last]` restores files plus transcript, todos, and UI state. Checkpoints are capped at 20 in `~/.loom/checkpoints.json` and pair a file restore point with bounded conversation snapshots."
+            },
+            {
+              "title": "Reasoning effort controls",
+              "text": "Picking a capable model now opens an effort picker (`default`, `low`, `medium`, `high`, `xhigh`, `max`, `ultra`) and `/effort [level]` changes or opens it later, persisted as `config.effortLevel`. Model-specific capability matrices and clamping cover Anthropic (adaptive thinking on 4.6+/5.x, legacy budgets on older models), OpenAI/Codex (`reasoning_effort` / `reasoning.effort`, with `ultra` mapping to `max`), and DeepSeek (provider-scoped `reasoning_effort`, `xhigh` → `high`). `ultra` adds proactive `spawn_agents`/`task` delegation guidance for Build-mode parent sessions only."
+            },
+            {
+              "title": "GitHub workflows",
+              "text": "`/github issue <n|url>`, `/github pr <n|url>`, and `/github ci [run-id]` fetch issues/PR diffs/failed workflow logs through an authenticated `gh` CLI, prepare issue branches (`loom/issue-<n>`), and dispatch structured prompts to the coder/reviewer agents. Runner calls are injectable for offline tests."
+            },
+            {
+              "title": "Offline semantic search",
+              "text": "`semantic-index.js` builds a deterministic sparse TF-IDF index with overlapping line chunks, identifier-aware tokens, canonical concept mapping, mtime/size incremental updates, corrupt-cache recovery, and a 2,000-file/24,000-chunk budget cached at `.loom/semantic-index.json`. Exposed via `/index` and the `semantic_search` tool."
+            },
+            {
+              "title": "LSP refactor tools",
+              "text": "The LSP client now supports initialize capabilities, request timeouts, stale diagnostics detection, 1-based `/lsp check`, and multi-file `rename`, `refs`, and `actions` with UTF-16/CRLF-safe edits, overlap protection, workspace edits, dry runs, and formatter helpers; the `lsp` tool exposes the same operations to agents."
+            },
+            {
+              "title": "Permission profiles and audit logging",
+              "text": "Four profiles (`read-only`, `balanced`, `strict`, `full`) with aliases set baseline permission trees beneath config/session/agent overrides. `/permissions profile <name>`, status, auto, and reset manage them from CLI/TUI. An opt-out audit log (`auditLog`, default on) appends redacted, bounded JSONL events to `<cwd>/.loom/audit.jsonl` (rotating to `.1` at 2 MB) for tool decisions, permission/profile changes, and saved rules; `/audit` supports status/tail/on/off/clear/export and `LOOM_AUDIT_FILE` overrides the path."
+            },
+            {
+              "title": "Plugin system",
+              "text": "Directories under `~/.loom/plugins` and `.loom/plugins` (project overrides global) can provide `plugin.json` (or `package.json#loom` / `index.js`) entry modules with tools namespaced as `plugin__<id>__<tool>` (gated by `plugin` permission), in-process and command hooks, and plugin MCP servers merged beneath user `mcp.json` entries. Configured shell hooks now accept arrays of commands."
+            },
+            {
+              "title": "Multi-agent orchestration",
+              "text": "A bounded coder/reviewer fix loop and parallel specialist reviews (injectable runners) parse severity-tagged findings, enforce approval/usage limits, and surface via the `orchestrate` tool; subagent defaults exclude `orchestrate` to prevent recursive delegation."
+            },
+            {
+              "title": "Browser UI and terminal attach",
+              "text": "`loom web` serves the shared-session web app (SSE streaming, session browse/resume, password auth, mDNS, CORS), and `loom attach <url>` runs a line-mode client against a running server. The browser UI is a self-contained, zero-build single page with a responsive thread rail, search, streaming Markdown/tool/reasoning rendering, Build/Plan/Chat modes, light/dark themes, and sign-out support. `loom graph open` uses the same visual system with theme switching, type filters, node search, and an inspector. See `docs/web.md`; `src/web` files are included in the package."
+            },
+            {
+              "title": "New slash commands",
+              "text": "Added `/checkpoint`, `/checkpoints`, `/rewind`, `/github`, `/index`, `/lsp`, `/audit`, and `/effort` (57 total in the picker), with TUI/CLI completion, help, and `/permissions` profile support."
+            }
+          ]
+        },
+        {
+          "heading": "Fixed",
+          "items": [
+            {
+              "title": "Restore-point file override is late-bound",
+              "text": "`restore.js` now resolves `LOOM_RESTORE_FILE` on each access instead of at module load, so test isolation and runtime environment overrides cannot be defeated by a cached module path."
+            },
+            {
+              "title": "Audit rule formatting",
+              "text": "`formatAudit` now reads the saved `ruleChange` field so rule events show the actual transition instead of `changed`."
+            }
+          ]
+        },
+        {
+          "heading": "Tests",
+          "items": [
+            {
+              "title": "",
+              "text": "Added unit coverage for audit log/redaction/rotation, permission profiles, checkpoints, GitHub workflow runner paths, orchestration loops, plugin loading/hooks/MCP merging, semantic indexing, LSP refactors, reasoning effort capabilities/request wiring, and web server/UI endpoints; session tests cover persisted profile/audit state, effort/ultra guidance scoping, and every tool-loop decision path."
+            },
+            {
+              "title": "",
+              "text": "55 interactive TUI tests, 519 unit tests (2 skipped) across 46 files, and the 9-scenario offline harness pass."
+            }
+          ]
+        }
+      ]
+    },
     {
       "version": "1.8.7",
       "date": "2026-12-14",

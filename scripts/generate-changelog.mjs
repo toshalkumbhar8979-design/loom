@@ -234,23 +234,83 @@ async function loadChangelogMarkdown() {
   return { text: "", source: "none" };
 }
 
+async function fetchGitHubCommitsFallback(repoUrl) {
+  const m = repoUrl.match(/github\.com\/([^/]+\/[^/]+?)(?:\.git)?\/?$/);
+  if (!m) return null;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${m[1]}/commits?per_page=100`, {
+      signal: AbortSignal.timeout(10000),
+      headers: {
+        "User-Agent": "loom-website-build",
+        Accept: "application/vnd.github+json",
+      },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) return null;
+    console.log(`generate-changelog: fetched ${data.length} commits from GitHub API`);
+    return data.map((entry) => {
+      const msg = (entry.commit?.message || "").replace(/\r\n/g, "\n").trim();
+      const [subject, ...rest] = msg.split("\n");
+      const isoDate = entry.commit?.author?.date || "";
+      return {
+        hash: entry.sha,
+        shortHash: entry.sha.slice(0, 7),
+        date: isoDate ? isoDate.slice(0, 10) : "",
+        isoDate,
+        author: entry.commit?.author?.name || entry.author?.login || "Unknown",
+        subject: (subject || "").trim(),
+        body: rest.join("\n").trim(),
+        type: classifyCommit(subject || ""),
+        url: entry.html_url || `${repoUrl}/commit/${entry.sha}`,
+        filesChanged: 0,
+        insertions: 0,
+        deletions: 0,
+      };
+    });
+  } catch (err) {
+    console.warn("generate-changelog: GitHub commits fallback failed:", err?.message ?? err);
+    return null;
+  }
+}
+
 async function main() {
   const repoUrl = getRepoUrl();
   const commits = parseGitCommits(repoUrl);
   const { text: mdText, source } = await loadChangelogMarkdown();
   const releases = parseMarkdownChangelog(mdText);
 
+  let existingCommits = [];
+  if (existsSync(OUT_PATH)) {
+    try {
+      const existing = JSON.parse(readFileSync(OUT_PATH, "utf8"));
+      existingCommits = Array.isArray(existing.commits) ? existing.commits : [];
+    } catch {
+      existingCommits = [];
+    }
+  }
+
   let finalCommits = commits;
-  if (!finalCommits) {
-    if (existsSync(OUT_PATH)) {
-      try {
-        const existing = JSON.parse(readFileSync(OUT_PATH, "utf8"));
-        finalCommits = existing.commits || [];
-      } catch {
-        finalCommits = [];
-      }
+  if (!finalCommits || (finalCommits.length <= 1 && existingCommits.length > 1)) {
+    const apiCommits = await fetchGitHubCommitsFallback(repoUrl);
+    if (apiCommits && apiCommits.length >= (finalCommits?.length || 0)) {
+      // Preserve diff stats from existing local snapshot when hashes match
+      const existingByHash = new Map(existingCommits.map((c) => [c.hash, c]));
+      finalCommits = apiCommits.map((c) => {
+        const prev = existingByHash.get(c.hash);
+        return prev
+          ? {
+              ...c,
+              filesChanged: prev.filesChanged || 0,
+              insertions: prev.insertions || 0,
+              deletions: prev.deletions || 0,
+            }
+          : c;
+      });
+    } else if (existingCommits.length > (finalCommits?.length || 0)) {
+      finalCommits = existingCommits;
     } else {
-      finalCommits = [];
+      finalCommits = finalCommits || [];
     }
   }
 
